@@ -3,5 +3,5 @@
 // pa je promeni PRE deploy-a.
 export const environment = {
     production: true,
-    apiUrl: 'https://tvoj-backend.up.railway.app'
+    apiUrl: 'https://mindcarebackend.up.railway.app'
 };
