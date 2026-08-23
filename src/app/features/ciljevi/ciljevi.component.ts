@@ -129,8 +129,12 @@ export class CiljeviComponent implements OnInit {
         });
     }
 
-    zavrsiKorak(korakId: number): void {
-        this.ciljService.zavrsiKorak(korakId).subscribe({
+    promeniKorak(korak: { korakId: number; zavrsen: boolean }): void {
+        const zahtev = korak.zavrsen
+            ? this.ciljService.ponistiKorak(korak.korakId)
+            : this.ciljService.zavrsiKorak(korak.korakId);
+
+        zahtev.subscribe({
             next: () => this.ucitajCiljeve()
         });
     }

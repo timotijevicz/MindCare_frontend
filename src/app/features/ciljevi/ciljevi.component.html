@@ -44,7 +44,7 @@
 
                     <ul class="step-list" *ngIf="c.koraci.length">
                         <li *ngFor="let k of c.koraci">
-                            <button class="step-check" [class.done]="k.zavrsen" (click)="!k.zavrsen && zavrsiKorak(k.korakId)">
+                            <button class="step-check" [class.done]="k.zavrsen" (click)="promeniKorak(k)" [attr.aria-label]="k.zavrsen ? 'Poništi korak' : 'Označi korak kao završen'">
                                 <mat-icon *ngIf="k.zavrsen">check</mat-icon>
                             </button>
                             <span [class.done-text]="k.zavrsen">{{ k.opisKoraka }}</span>

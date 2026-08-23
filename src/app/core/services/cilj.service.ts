@@ -32,6 +32,10 @@ export class CiljService {
         return this.http.post<{ poruka: string; podaci: KorakCilja }>(`${this.API_URL}/koraci/${korakId}/zavrsi`, {});
     }
 
+    ponistiKorak(korakId: number): Observable<{ poruka: string; podaci: KorakCilja }> {
+        return this.http.post<{ poruka: string; podaci: KorakCilja }>(`${this.API_URL}/koraci/${korakId}/ponisti`, {});
+    }
+
     obrisi(id: number): Observable<{ poruka: string }> {
         return this.http.delete<{ poruka: string }>(`${this.API_URL}/${id}`);
     }

@@ -16,7 +16,7 @@
                 svoje raspoloženje, vodiš dnevnik misli i ostvariš kontakt sa terapeutom.
                 Svi alati na jednom mestu za tvoj put ka boljem mentalnom zdravlju.
             </p>
-            <div class="hero-actions">
+            <div class="hero-actions" *ngIf="!authService.isAuthenticated()">
                 <button mat-raised-button class="btn-primary" routerLink="/register">
                     <mat-icon>rocket_launch</mat-icon> Započni put
                 </button>
@@ -121,7 +121,7 @@
     </div>
 </section>
 
-<section class="cta-section" id="contact">
+<section class="cta-section" id="contact" *ngIf="!authService.isAuthenticated()">
     <div class="cta-container">
         <div class="cta-content">
             <h2>Spreman da započneš svoj put?</h2>
