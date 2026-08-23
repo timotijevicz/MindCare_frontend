@@ -2,12 +2,13 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { KreirajNaviku, Navika } from '../models/navika.model';
+import { environment } from '../../../environments/environment';
 
 @Injectable({
     providedIn: 'root'
 })
 export class NavikaService {
-    private readonly API_URL = '/api/Navika';
+    private readonly API_URL = `${environment.apiUrl}/api/Navika`;
 
     constructor(private http: HttpClient) { }
 

@@ -2,12 +2,13 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { KreirajZakazivanje, Zakazivanje } from '../models/zakazivanje.model';
+import { environment } from '../../../environments/environment';
 
 @Injectable({
     providedIn: 'root'
 })
 export class ZakazivanjeService {
-    private readonly API_URL = '/api/Zakazivanje';
+    private readonly API_URL = `${environment.apiUrl}/api/Zakazivanje`;
 
     constructor(private http: HttpClient) { }
 

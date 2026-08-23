@@ -4,12 +4,13 @@ import { Observable, catchError, of } from 'rxjs';
 import { TerapeutPrikaz } from '../models/terapeut.model';
 import { Profil } from '../models/profil.model';
 import { KorisnikPrikaz } from '../models/klijent.model';
+import { environment } from '../../../environments/environment';
 
 @Injectable({
     providedIn: 'root'
 })
 export class KorisnikService {
-    private readonly API_URL = '/api/Korisnik';
+    private readonly API_URL = `${environment.apiUrl}/api/Korisnik`;
 
     constructor(private http: HttpClient) { }
 

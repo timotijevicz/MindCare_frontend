@@ -2,12 +2,13 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { KreirajSesiju, Sesija } from '../models/sesija.model';
+import { environment } from '../../../environments/environment';
 
 @Injectable({
     providedIn: 'root'
 })
 export class SesijaService {
-    private readonly API_URL = '/api/Sesija';
+    private readonly API_URL = `${environment.apiUrl}/api/Sesija`;
 
     constructor(private http: HttpClient) { }
 

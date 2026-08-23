@@ -1,0 +1,17 @@
+server {
+    listen ${PORT};
+    server_name _;
+    root /usr/share/nginx/html;
+    index index.html;
+
+    # Angular je SPA sa client-side rutiranjem — svaka nepoznata putanja vraća index.html.
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+
+    location ~* \.(?:css|js|svg|woff2?|ttf|eot|ico)$ {
+        try_files $uri =404;
+        expires 30d;
+        access_log off;
+    }
+}

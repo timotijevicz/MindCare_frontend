@@ -2,12 +2,13 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { KreirajSOSKontakt, SOSKontakt } from '../models/sos-kontakt.model';
+import { environment } from '../../../environments/environment';
 
 @Injectable({
     providedIn: 'root'
 })
 export class SOSKontaktService {
-    private readonly API_URL = '/api/SOSKontakt';
+    private readonly API_URL = `${environment.apiUrl}/api/SOSKontakt`;
 
     constructor(private http: HttpClient) { }
 
