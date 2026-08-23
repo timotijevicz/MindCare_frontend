@@ -1,0 +1,313 @@
+.register-page {
+    min-height: calc(100vh - 72px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 24px;
+    background: linear-gradient(180deg, #F8F7FF 0%, #FFFFFF 100%);
+}
+
+.register-container {
+    max-width: 1120px;
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 48px;
+    align-items: stretch;
+    background: white;
+    border-radius: 32px;
+    box-shadow: 0 20px 60px rgba(108, 92, 231, 0.10);
+    overflow: hidden;
+    padding: 48px;
+}
+
+.register-card {
+    max-width: 480px;
+    width: 100%;
+    margin: 0 auto;
+}
+
+.register-header {
+    margin-bottom: 28px;
+}
+
+.register-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.brand-icon {
+    font-size: 28px;
+}
+
+.brand-name {
+    font-size: 22px;
+    font-weight: 700;
+    color: #1A1A2E;
+}
+
+.register-header h1 {
+    font-size: 30px;
+    font-weight: 700;
+    color: #1A1A2E;
+    margin: 0 0 6px;
+}
+
+.register-header p {
+    color: #6C6C8A;
+    font-size: 15px;
+    margin: 0;
+}
+
+.register-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.form-row {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.form-field {
+    width: 100%;
+}
+
+.form-field ::ng-deep .mat-form-field-outline {
+    border-radius: 12px;
+}
+
+.form-field ::ng-deep .mat-form-field-wrapper {
+    padding-bottom: 0;
+}
+
+.form-field ::ng-deep .mat-form-field-flex {
+    background: #F8F7FF;
+    border-radius: 12px;
+}
+
+.form-label {
+    font-size: 14px;
+    font-weight: 500;
+    color: #1A1A2E;
+    margin-bottom: 4px;
+}
+
+.role-radio-group {
+    display: flex;
+    gap: 16px;
+    padding: 8px 0;
+}
+
+.role-radio-group ::ng-deep .mat-radio-button {
+    flex: 1;
+}
+
+.role-radio-group ::ng-deep .mat-radio-label {
+    padding: 12px 16px;
+    background: #F8F7FF;
+    border-radius: 12px;
+    border: 2px solid transparent;
+    transition: all 0.2s ease;
+    width: 100%;
+    justify-content: center;
+}
+
+.role-radio-group ::ng-deep .mat-radio-checked .mat-radio-label {
+    border-color: #6C5CE7;
+    background: rgba(108, 92, 231, 0.06);
+}
+
+.radio-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.radio-icon {
+    font-size: 18px;
+}
+
+.anonymous-row {
+    margin-top: 4px;
+}
+
+.toggle-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.toggle-icon {
+    font-size: 18px;
+}
+
+.anonymous-hint {
+    font-size: 13px;
+    color: #6C6C8A;
+    margin: 4px 0 0 48px;
+    line-height: 1.5;
+}
+
+.terms-row {
+    margin-top: 4px;
+}
+
+.terms-link {
+    color: #6C5CE7;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.terms-link:hover {
+    text-decoration: underline;
+}
+
+.btn-register {
+    width: 100%;
+    height: 52px;
+    border-radius: 28px !important;
+    background: linear-gradient(135deg, #6C5CE7, #A29BFE) !important;
+    color: white !important;
+    font-weight: 600 !important;
+    font-size: 16px !important;
+    margin-top: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.btn-register:disabled {
+    opacity: 0.6;
+}
+
+.btn-register mat-spinner {
+    display: inline-block;
+}
+
+.register-footer {
+    text-align: center;
+    margin-top: 16px;
+    color: #6C6C8A;
+    font-size: 14px;
+}
+
+.register-footer a {
+    color: #6C5CE7;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.register-footer a:hover {
+    text-decoration: underline;
+}
+
+/* Info Side */
+.register-info {
+    background: linear-gradient(135deg, #1A1A2E, #2D1B4E);
+    border-radius: 24px;
+    padding: 48px 40px;
+    color: white;
+    height: 100%;
+    display: flex;
+    align-items: center;
+}
+
+.info-content h2 {
+    font-size: 26px;
+    font-weight: 700;
+    margin: 0 0 28px;
+    line-height: 1.3;
+}
+
+.info-content ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.info-content ul li {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 15px;
+    opacity: 0.9;
+    line-height: 1.4;
+}
+
+.info-content ul li mat-icon {
+    color: #A29BFE;
+    font-size: 22px;
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+}
+
+.info-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(162, 155, 254, 0.15);
+    padding: 10px 20px;
+    border-radius: 24px;
+    font-size: 14px;
+    font-weight: 500;
+    margin-top: 28px;
+}
+
+/* Responsive */
+@media (max-width: 992px) {
+    .register-container {
+        grid-template-columns: 1fr;
+        padding: 32px;
+        gap: 32px;
+    }
+
+    .register-card {
+        max-width: 100%;
+    }
+
+    .register-info {
+        padding: 32px 28px;
+    }
+}
+
+@media (max-width: 576px) {
+    .register-container {
+        padding: 24px 16px;
+        border-radius: 20px;
+    }
+
+    .register-header h1 {
+        font-size: 24px;
+    }
+
+    .role-radio-group {
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .role-radio-group ::ng-deep .mat-radio-label {
+        justify-content: center;
+    }
+
+    .register-info {
+        padding: 24px 20px;
+    }
+
+    .info-content h2 {
+        font-size: 20px;
+    }
+
+    .anonymous-hint {
+        margin-left: 0;
+    }
+}

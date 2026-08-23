@@ -1,0 +1,67 @@
+<header class="header" [class.scrolled]="isScrolled">
+    <div class="header-container">
+        <div class="logo">
+            <a routerLink="/">
+                <span class="logo-icon">🧠</span>
+                <span class="logo-text">Mind<span>Care</span></span>
+            </a>
+        </div>
+
+        <nav class="nav-links" [class.mobile-open]="mobileMenuOpen">
+            <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">Početna</a>
+            <ng-container *ngIf="authService.isClient()">
+                <a routerLink="/raspolozenje" routerLinkActive="active">Raspoloženje</a>
+                <a routerLink="/dnevnik" routerLinkActive="active">Dnevnik</a>
+                <a routerLink="/sesije" routerLinkActive="active">Terapeut</a>
+                <button class="nav-more-btn" [matMenuTriggerFor]="vise">
+                    Više <mat-icon>expand_more</mat-icon>
+                </button>
+                <mat-menu #vise="matMenu">
+                    <a mat-menu-item routerLink="/analitika" routerLinkActive="active">Napredak</a>
+                    <a mat-menu-item routerLink="/ciljevi" routerLinkActive="active">Ciljevi i navike</a>
+                    <a mat-menu-item routerLink="/podrska" routerLinkActive="active">Podrška</a>
+                    <a mat-menu-item routerLink="/vezbe-disanja" routerLinkActive="active">Vežbe disanja</a>
+                    <a mat-menu-item routerLink="/edukacija" routerLinkActive="active">Edukacija</a>
+                </mat-menu>
+            </ng-container>
+            <a *ngIf="authService.isTherapist()" routerLink="/terapeut/panel" routerLinkActive="active">Moji klijenti</a>
+            <a *ngIf="!authService.isAuthenticated()" href="#features">Funkcije</a>
+            <a *ngIf="!authService.isAuthenticated()" href="#about">O nama</a>
+            <a *ngIf="!authService.isAuthenticated()" href="#contact">Kontakt</a>
+            <button *ngIf="authService.isAdmin()" class="nav-more-btn admin-link" [matMenuTriggerFor]="adminMeni">
+                <mat-icon>admin_panel_settings</mat-icon> Admin <mat-icon>expand_more</mat-icon>
+            </button>
+            <mat-menu #adminMeni="matMenu">
+                <a mat-menu-item routerLink="/admin/pregled" routerLinkActive="active">Pregled</a>
+                <a mat-menu-item routerLink="/admin/korisnici" routerLinkActive="active">Korisnici</a>
+                <a mat-menu-item routerLink="/admin/reviews" routerLinkActive="active">Recenzije</a>
+                <a mat-menu-item routerLink="/admin/sadrzaj" routerLinkActive="active">Edukativni sadržaj</a>
+            </mat-menu>
+        </nav>
+
+        <div class="auth-buttons" [class.mobile-open]="mobileMenuOpen" *ngIf="!authService.isAuthenticated()">
+            <a mat-button routerLink="/login" class="btn-login">
+                <mat-icon>login</mat-icon> Prijava
+            </a>
+            <a mat-raised-button routerLink="/register" class="btn-register">
+                <mat-icon>person_add</mat-icon> Registracija
+            </a>
+        </div>
+
+        <div class="auth-buttons user-buttons" [class.mobile-open]="mobileMenuOpen" *ngIf="authService.isAuthenticated()">
+            <a routerLink="/profil" routerLinkActive="active" class="user-name">{{ authService.getCurrentUser()?.fullName }}</a>
+            <button *ngIf="authService.isClient()" class="btn-panic" (click)="authService.panicMode()" aria-label="Brzo napusti aplikaciju" title="Brzo napusti aplikaciju">
+                <mat-icon>exit_to_app</mat-icon>
+            </button>
+            <button mat-button class="btn-login" (click)="logout()">
+                <mat-icon>logout</mat-icon> Odjava
+            </button>
+        </div>
+
+        <button class="mobile-toggle" (click)="toggleMobileMenu()" aria-label="Meni">
+            <span class="bar" [class.active]="mobileMenuOpen"></span>
+            <span class="bar" [class.active]="mobileMenuOpen"></span>
+            <span class="bar" [class.active]="mobileMenuOpen"></span>
+        </button>
+    </div>
+</header>

@@ -1,0 +1,145 @@
+<div class="page">
+    <div class="page-container">
+
+        <header class="page-header">
+            <div>
+                <h1>Podsetnici i podrška</h1>
+                <p>Dnevni podsetnici, motivacija i brz pristup pomoći kad ti zatreba.</p>
+            </div>
+        </header>
+
+        <div class="motivation-banner" *ngIf="motivacionaPoruka">
+            <mat-icon>wb_sunny</mat-icon>
+            <span>{{ motivacionaPoruka }}</span>
+        </div>
+
+        <a class="sos-button" *ngIf="prviAktivniKontakt" [href]="'tel:' + prviAktivniKontakt.telefon">
+            <mat-icon>emergency</mat-icon>
+            <div>
+                <span class="sos-title">SOS — Pozovi odmah</span>
+                <span class="sos-sub">{{ prviAktivniKontakt.imeKontakta }} · {{ prviAktivniKontakt.telefon }}</span>
+            </div>
+        </a>
+        <div class="sos-button disabled" *ngIf="!prviAktivniKontakt && !isLoadingKontakti">
+            <mat-icon>emergency</mat-icon>
+            <div>
+                <span class="sos-title">SOS — Pozovi odmah</span>
+                <span class="sos-sub">Dodaj hitni kontakt ispod da bi ovo dugme radilo</span>
+            </div>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-btn" [class.active]="tab === 'podsetnici'" (click)="postaviTab('podsetnici')">Podsetnici</button>
+            <button class="tab-btn" [class.active]="tab === 'sos'" (click)="postaviTab('sos')">SOS kontakti</button>
+        </div>
+
+        <!-- PODSETNICI -->
+        <div *ngIf="tab === 'podsetnici'">
+            <div class="section-head">
+                <button mat-raised-button class="btn-new" (click)="otvoriNoviPodsetnik()">
+                    <mat-icon>add</mat-icon> Novi podsetnik
+                </button>
+            </div>
+            <div class="loading" *ngIf="isLoadingPodsetnici"><mat-spinner diameter="28"></mat-spinner></div>
+            <div class="empty" *ngIf="!isLoadingPodsetnici && !podsetnici.length">Još nemaš podešenih podsetnika.</div>
+
+            <div class="list">
+                <div class="card row-card" *ngFor="let p of podsetnici">
+                    <div class="row-icon"><mat-icon>{{ ikoneTipa[p.tip] || 'notifications' }}</mat-icon></div>
+                    <div class="row-body">
+                        <span class="row-title">{{ p.tekst }}</span>
+                        <span class="row-sub">{{ p.tip }} · {{ p.vremePodsetnika }}</span>
+                    </div>
+                    <mat-slide-toggle [checked]="p.aktivan" (change)="promeniAktivnost(p)"></mat-slide-toggle>
+                    <button mat-icon-button (click)="obrisiPodsetnik(p)" aria-label="Obriši podsetnik">
+                        <mat-icon>delete_outline</mat-icon>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- SOS -->
+        <div *ngIf="tab === 'sos'">
+            <div class="section-head">
+                <button mat-raised-button class="btn-new" (click)="otvoriNoviKontakt()">
+                    <mat-icon>add</mat-icon> Novi kontakt
+                </button>
+            </div>
+            <div class="loading" *ngIf="isLoadingKontakti"><mat-spinner diameter="28"></mat-spinner></div>
+            <div class="empty" *ngIf="!isLoadingKontakti && !kontakti.length">Još nemaš dodatih hitnih kontakata.</div>
+
+            <div class="list">
+                <div class="card row-card" *ngFor="let k of kontakti">
+                    <div class="row-icon"><mat-icon>contact_phone</mat-icon></div>
+                    <div class="row-body">
+                        <span class="row-title">{{ k.imeKontakta }}</span>
+                        <span class="row-sub">{{ k.telefon }}<span *ngIf="k.email"> · {{ k.email }}</span></span>
+                    </div>
+                    <a mat-icon-button [href]="'tel:' + k.telefon" aria-label="Pozovi"><mat-icon>call</mat-icon></a>
+                    <button mat-icon-button (click)="obrisiKontakt(k)" aria-label="Obriši kontakt">
+                        <mat-icon>delete_outline</mat-icon>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Modal: novi podsetnik -->
+    <div class="modal-backdrop" *ngIf="podsetnikFormOtvoren" (click)="zatvoriPodsetnikForm()">
+        <form class="modal-card" [formGroup]="podsetnikForm" (ngSubmit)="sacuvajPodsetnik()" (click)="$event.stopPropagation()">
+            <div class="modal-header">
+                <h2>Novi podsetnik</h2>
+                <button type="button" mat-icon-button (click)="zatvoriPodsetnikForm()"><mat-icon>close</mat-icon></button>
+            </div>
+            <div class="text-field">
+                <label>Tip</label>
+                <select formControlName="tip">
+                    <option *ngFor="let t of tipovi" [value]="t">{{ t }}</option>
+                </select>
+            </div>
+            <div class="text-field">
+                <label>Tekst podsetnika</label>
+                <input type="text" formControlName="tekst" placeholder="npr. Vreme je za dnevni unos raspoloženja">
+            </div>
+            <div class="text-field">
+                <label>Vreme</label>
+                <input type="time" formControlName="vremePodsetnika">
+            </div>
+            <button mat-raised-button type="submit" class="btn-save" [disabled]="isSavingPodsetnik">
+                <mat-spinner *ngIf="isSavingPodsetnik" diameter="18"></mat-spinner>
+                <span *ngIf="!isSavingPodsetnik">Sačuvaj</span>
+            </button>
+        </form>
+    </div>
+
+    <!-- Modal: novi SOS kontakt -->
+    <div class="modal-backdrop" *ngIf="kontaktFormOtvoren" (click)="zatvoriKontaktForm()">
+        <form class="modal-card" [formGroup]="kontaktForm" (ngSubmit)="sacuvajKontakt()" (click)="$event.stopPropagation()">
+            <div class="modal-header">
+                <h2>Novi hitni kontakt</h2>
+                <button type="button" mat-icon-button (click)="zatvoriKontaktForm()"><mat-icon>close</mat-icon></button>
+            </div>
+            <div class="text-field">
+                <label>Ime kontakta</label>
+                <input type="text" formControlName="imeKontakta" placeholder="npr. Dr. Petrović ili roditelj">
+            </div>
+            <div class="text-field">
+                <label>Telefon</label>
+                <input type="tel" formControlName="telefon" placeholder="06X XXX XXXX">
+            </div>
+            <div class="text-field">
+                <label>Email (opciono)</label>
+                <input type="email" formControlName="email">
+            </div>
+            <div class="text-field">
+                <label>Napomena (opciono)</label>
+                <input type="text" formControlName="napomena">
+            </div>
+            <button mat-raised-button type="submit" class="btn-save" [disabled]="isSavingKontakt">
+                <mat-spinner *ngIf="isSavingKontakt" diameter="18"></mat-spinner>
+                <span *ngIf="!isSavingKontakt">Sačuvaj</span>
+            </button>
+        </form>
+    </div>
+</div>

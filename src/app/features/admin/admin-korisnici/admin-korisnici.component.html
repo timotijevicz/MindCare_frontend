@@ -1,0 +1,119 @@
+<div class="page">
+    <div class="page-container">
+
+        <header class="page-header">
+            <h1>Korisnici</h1>
+            <p>Svi registrovani klijenti i terapeuti u sistemu.</p>
+        </header>
+
+        <div class="tabs">
+            <button class="tab-btn" [class.active]="tab === 'klijenti'" (click)="postaviTab('klijenti')">
+                Klijenti <span class="count-badge" *ngIf="!isLoadingKlijenti">{{ klijenti.length }}</span>
+            </button>
+            <button class="tab-btn" [class.active]="tab === 'terapeuti'" (click)="postaviTab('terapeuti')">
+                Terapeuti <span class="count-badge" *ngIf="!isLoadingTerapeuti">{{ terapeuti.length }}</span>
+            </button>
+        </div>
+
+        <div class="search-row">
+            <mat-icon>search</mat-icon>
+            <input type="text" [(ngModel)]="pretraga" placeholder="Pretraži po imenu ili email adresi…">
+            <button class="clear-btn" *ngIf="pretraga" (click)="pretraga = ''" aria-label="Obriši pretragu">
+                <mat-icon>close</mat-icon>
+            </button>
+        </div>
+
+        <!-- KLIJENTI -->
+        <div *ngIf="tab === 'klijenti'">
+            <div class="loading" *ngIf="isLoadingKlijenti"><mat-spinner diameter="28"></mat-spinner></div>
+            <div class="empty" *ngIf="!isLoadingKlijenti && !klijenti.length">Nema registrovanih klijenata.</div>
+            <div class="empty" *ngIf="!isLoadingKlijenti && klijenti.length && !filtriraniKlijenti.length">Nema klijenata koji odgovaraju pretrazi.</div>
+
+            <div class="table-wrap" *ngIf="!isLoadingKlijenti && filtriraniKlijenti.length">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Ime</th>
+                            <th>Email</th>
+                            <th>Registrovan</th>
+                            <th>Zadnja aktivnost</th>
+                            <th>Status</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let k of filtriraniKlijenti">
+                            <td>
+                                <div class="user-cell">
+                                    <div class="avatar">{{ k.anonimnaRegistracija ? '?' : (k.ime ? k.ime.charAt(0) : '?') }}</div>
+                                    <div>
+                                        <span class="row-title">{{ k.anonimnaRegistracija ? 'Anonimni korisnik' : k.ime + ' ' + k.prezime }}</span>
+                                        <span class="row-sub" *ngIf="k.anonimnaRegistracija">Anonimna registracija</span>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>{{ k.email }}</td>
+                            <td>{{ k.datumKreiranja | date:'dd.MM.yyyy.' }}</td>
+                            <td>{{ k.zadnjaAktivnost | date:'dd.MM.yyyy. HH:mm' }}</td>
+                            <td>
+                                <span class="status-badge" [class.status-active]="k.aktivnaNalog" [class.status-inactive]="!k.aktivnaNalog">
+                                    {{ k.aktivnaNalog ? 'Aktivan' : 'Neaktivan' }}
+                                </span>
+                            </td>
+                            <td>
+                                <button class="link-action" [class.danger]="k.aktivnaNalog" (click)="promeniAktivnost(k)">
+                                    {{ k.aktivnaNalog ? 'Deaktiviraj' : 'Aktiviraj' }}
+                                </button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- TERAPEUTI -->
+        <div *ngIf="tab === 'terapeuti'">
+            <div class="loading" *ngIf="isLoadingTerapeuti"><mat-spinner diameter="28"></mat-spinner></div>
+            <div class="empty" *ngIf="!isLoadingTerapeuti && !terapeuti.length">Nema registrovanih terapeuta.</div>
+            <div class="empty" *ngIf="!isLoadingTerapeuti && terapeuti.length && !filtriraniTerapeuti.length">Nema terapeuta koji odgovaraju pretrazi.</div>
+
+            <div class="table-wrap" *ngIf="!isLoadingTerapeuti && filtriraniTerapeuti.length">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Ime</th>
+                            <th>Email</th>
+                            <th>Zvanje / Licenca</th>
+                            <th>Satnica</th>
+                            <th>Registrovan</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let t of filtriraniTerapeuti">
+                            <td>
+                                <div class="user-cell">
+                                    <div class="avatar">{{ t.ime ? t.ime.charAt(0) : '?' }}</div>
+                                    <span class="row-title">{{ t.ime }} {{ t.prezime }}</span>
+                                </div>
+                            </td>
+                            <td>{{ t.email }}</td>
+                            <td>
+                                <span class="row-title">{{ t.zvanje }}</span>
+                                <span class="row-sub">{{ t.licenca }}</span>
+                            </td>
+                            <td>{{ t.satnicaKonzultacije | number:'1.0-0' }} RSD</td>
+                            <td>{{ t.datumRegistracije | date:'dd.MM.yyyy.' }}</td>
+                            <td>
+                                <span class="status-badge" [class.status-active]="t.dostupan" [class.status-inactive]="!t.dostupan">
+                                    {{ t.dostupan ? 'Dostupan' : 'Nedostupan' }}
+                                </span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+</div>

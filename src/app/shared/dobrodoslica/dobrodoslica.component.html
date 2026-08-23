@@ -1,0 +1,43 @@
+<div class="backdrop" *ngIf="prikazano" (click)="zatvori()">
+    <div class="card" (click)="$event.stopPropagation()">
+        <button class="close-btn" (click)="zatvori()" aria-label="Zatvori">
+            <mat-icon>close</mat-icon>
+        </button>
+
+        <div class="greeting">
+            <span class="wave">👋</span>
+            <h2>Dobrodošao/la nazad{{ ime ? ', ' + ime : '' }}!</h2>
+        </div>
+
+        <p class="affirmation" *ngIf="motivacionaPoruka">{{ motivacionaPoruka }}</p>
+
+        <div class="reminders" *ngIf="imaPodsetnike">
+            <p class="reminders-label">Za danas</p>
+
+            <a class="reminder-row" routerLink="/raspolozenje" (click)="zatvori()" *ngIf="!raspolozenjeUnetoDanas">
+                <mat-icon>mood</mat-icon>
+                <span>Još nisi uneo/la raspoloženje danas</span>
+                <mat-icon class="arrow">chevron_right</mat-icon>
+            </a>
+
+            <a class="reminder-row" *ngIf="danasnjaSesija" routerLink="/sesije" (click)="zatvori()">
+                <mat-icon>event</mat-icon>
+                <span>Sesija sa {{ danasnjaSesija.imeTerapeuta }} danas u {{ danasnjaSesija.datumZakazane | date:'HH:mm' }}</span>
+                <mat-icon class="arrow">chevron_right</mat-icon>
+            </a>
+
+            <a class="reminder-row" *ngFor="let p of aktivniPodsetnici" [routerLink]="rutaZaTip(p.tip)" (click)="zatvori()">
+                <mat-icon>{{ ikonaZaTip(p.tip) }}</mat-icon>
+                <span>{{ p.tekst || p.tip }}</span>
+                <mat-icon class="arrow">chevron_right</mat-icon>
+            </a>
+        </div>
+
+        <div class="all-done" *ngIf="!imaPodsetnike">
+            <mat-icon>check_circle</mat-icon>
+            <span>Sve je pod kontrolom za danas.</span>
+        </div>
+
+        <button class="btn-ok" (click)="zatvori()">U redu, hvala</button>
+    </div>
+</div>

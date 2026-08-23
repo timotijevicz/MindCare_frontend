@@ -1,0 +1,167 @@
+.page {
+    min-height: 100vh;
+    background: #F7F7FB;
+    padding: 112px 24px 64px;
+}
+
+.page-container {
+    max-width: 640px;
+    margin: 0 auto;
+}
+
+.page-header {
+    text-align: center;
+    margin-bottom: 24px;
+
+    h1 {
+        font-size: 28px;
+        font-weight: 700;
+        color: #2D3436;
+        margin: 0 0 6px;
+    }
+
+    p {
+        color: #6b6b6b;
+        margin: 0;
+        font-size: 15px;
+    }
+}
+
+.sablon-izbor {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+@media (max-width: 560px) {
+    .sablon-izbor { grid-template-columns: 1fr; }
+}
+
+.sablon-card {
+    background: #fff;
+    border: 2px solid transparent;
+    border-radius: 14px;
+    padding: 16px 18px;
+    text-align: left;
+    cursor: pointer;
+    font-family: inherit;
+    box-shadow: 0 2px 16px rgba(45, 52, 54, 0.06);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    transition: border-color 0.15s ease;
+}
+
+.sablon-card.active {
+    border-color: #6C5CE7;
+}
+
+.sablon-naziv {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: #2D3436;
+}
+
+.sablon-opis {
+    font-size: 12.5px;
+    color: #6b6b6b;
+    line-height: 1.4;
+}
+
+.card {
+    background: #fff;
+    border-radius: 20px;
+    box-shadow: 0 2px 16px rgba(45, 52, 54, 0.06);
+}
+
+.vezba-card {
+    padding: 40px 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+}
+
+.krug-scena {
+    width: 220px;
+    height: 220px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.krug {
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #A29BFE, #6C5CE7);
+    box-shadow: 0 0 0 0 rgba(108, 92, 231, 0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition-property: transform;
+    transition-timing-function: ease-in-out;
+}
+
+.krug.aktivan {
+    box-shadow: 0 0 40px 6px rgba(108, 92, 231, 0.25);
+}
+
+.krug-tekst {
+    color: #fff;
+    font-weight: 700;
+    font-size: 15px;
+    text-align: center;
+    padding: 0 12px;
+}
+
+.uputstvo {
+    font-size: 15px;
+    color: #2D3436;
+    text-align: center;
+    margin: 0;
+}
+
+.uputstvo.muted {
+    color: #999;
+}
+
+.brojac {
+    font-size: 22px;
+    font-weight: 700;
+    color: #6C5CE7;
+}
+
+.akcije {
+    display: flex;
+    gap: 12px;
+}
+
+.btn-start {
+    background: linear-gradient(135deg, #6C5CE7, #A29BFE) !important;
+    color: #fff !important;
+    border-radius: 24px !important;
+    height: 46px;
+    padding: 0 28px !important;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.btn-stop {
+    border-radius: 24px !important;
+    height: 46px;
+    padding: 0 28px !important;
+    border-color: #C2313E !important;
+    color: #C2313E !important;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.ciklusi {
+    font-size: 12.5px;
+    color: #999;
+    margin: 0;
+}

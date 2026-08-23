@@ -1,0 +1,99 @@
+.page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #F8F7FF, #EFEBFF);
+    padding: 100px 24px 40px;
+}
+
+.card {
+    background: #fff;
+    border-radius: 20px;
+    padding: 40px;
+    max-width: 420px;
+    width: 100%;
+    box-shadow: 0 20px 60px rgba(45, 52, 54, 0.1);
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 24px;
+}
+
+.brand-icon {
+    font-size: 26px;
+}
+
+.brand-name {
+    font-size: 20px;
+    font-weight: 700;
+    color: #2D3436;
+}
+
+h1 {
+    font-size: 22px;
+    font-weight: 700;
+    color: #2D3436;
+    margin: 0 0 8px;
+}
+
+.lede {
+    font-size: 14px;
+    color: #6b6b6b;
+    margin: 0 0 24px;
+    line-height: 1.6;
+}
+
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.form-field {
+    width: 100%;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #6C5CE7, #A29BFE) !important;
+    color: #fff !important;
+    border-radius: 24px !important;
+    height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.success-icon {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 12px;
+
+    mat-icon {
+        font-size: 48px;
+        width: 48px;
+        height: 48px;
+        color: #2A9D5C;
+    }
+}
+
+.back-link {
+    margin-top: 20px;
+    text-align: center;
+
+    a {
+        color: #6C5CE7;
+        font-size: 13.5px;
+        text-decoration: none;
+        font-weight: 500;
+    }
+
+    a:hover {
+        text-decoration: underline;
+    }
+}

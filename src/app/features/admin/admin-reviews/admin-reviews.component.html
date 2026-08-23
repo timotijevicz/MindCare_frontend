@@ -1,0 +1,84 @@
+<div class="admin-reviews">
+    <div class="admin-header">
+        <h1>
+            <mat-icon>rate_review</mat-icon>
+            Upravljanje recenzijama
+        </h1>
+        <p>Pregledajte, odobravajte ili odbijajte recenzije korisnika.</p>
+    </div>
+
+    <div class="filter-bar">
+        <mat-form-field appearance="outline" class="filter-field">
+            <mat-label>Filter po statusu</mat-label>
+            <mat-select [(value)]="selectedStatus" (selectionChange)="filterReviews()">
+                <mat-option value="all">Sve</mat-option>
+                <mat-option value="NaCekanju">Na čekanju</mat-option>
+                <mat-option value="Odobreno">Odobreno</mat-option>
+                <mat-option value="Odbijeno">Odbijeno</mat-option>
+            </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="search-field">
+            <mat-label>Pretraži</mat-label>
+            <input matInput placeholder="Po tekstu ili korisniku..." (input)="onSearch($event)">
+            <mat-icon matSuffix>search</mat-icon>
+        </mat-form-field>
+
+        <button mat-stroked-button (click)="loadReviews()" class="refresh-btn">
+            <mat-icon>refresh</mat-icon>
+            Osveži
+        </button>
+    </div>
+
+    <div *ngIf="isLoading" class="loading-container">
+        <mat-spinner diameter="50"></mat-spinner>
+    </div>
+
+    <div *ngIf="!isLoading && filteredReviews.length === 0" class="empty-state">
+        <mat-icon>inbox</mat-icon>
+        <p>Nema recenzija za prikaz.</p>
+    </div>
+
+    <div *ngFor="let review of filteredReviews"
+         class="review-card"
+         [class.pending]="review.status === 'NaCekanju'">
+        <div class="review-header">
+            <div class="review-author">
+                <div class="avatar">{{ review.korisnikIme.charAt(0) || '?' }}</div>
+                <div class="author-info">
+                    <span class="author-name">{{ review.korisnikIme }}</span>
+                    <span class="review-date">{{ review.datumKreiranja | date:'dd.MM.yyyy. HH:mm' }}</span>
+                </div>
+            </div>
+            <span class="status-badge"
+                  [class.approved]="review.status === 'Odobreno'"
+                  [class.pending-badge]="review.status === 'NaCekanju'"
+                  [class.rejected]="review.status === 'Odbijeno'">
+                {{ review.status }}
+            </span>
+        </div>
+
+        <div class="review-body">
+            <app-rating [rating]="review.ocena" [readonly]="true" [showLabel]="true"></app-rating>
+            <p class="review-text">{{ review.tekst }}</p>
+        </div>
+
+        <div class="review-actions" *ngIf="review.status === 'NaCekanju'">
+            <button mat-raised-button color="primary" (click)="approveReview(review.id)">
+                <mat-icon>check</mat-icon>
+                Odobri
+            </button>
+            <button mat-raised-button color="warn" (click)="rejectReview(review.id)">
+                <mat-icon>close</mat-icon>
+                Odbij
+            </button>
+        </div>
+
+        <div class="review-actions" *ngIf="review.status !== 'NaCekanju'">
+            <button mat-stroked-button color="warn" (click)="deleteReview(review.id)">
+                <mat-icon>delete</mat-icon>
+                Obriši
+            </button>
+        </div>
+    </div>
+</div>

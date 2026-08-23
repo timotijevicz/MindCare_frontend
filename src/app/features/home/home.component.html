@@ -1,0 +1,134 @@
+<app-dobrodoslica></app-dobrodoslica>
+
+<section class="hero">
+    <div class="hero-container">
+        <div class="hero-content">
+            <div class="hero-badge">
+                <span class="badge-dot"></span>
+                <span>Mentalno zdravlje na prvom mestu</span>
+            </div>
+            <h1 class="hero-title">
+                Tvoj prostor za<br>
+                <span class="gradient-text">mentalno blagostanje</span>
+            </h1>
+            <p class="hero-description">
+                MindCare je sigurna i podržavajuća aplikacija koja ti pomaže da pratiš
+                svoje raspoloženje, vodiš dnevnik misli i ostvariš kontakt sa terapeutom.
+                Svi alati na jednom mestu za tvoj put ka boljem mentalnom zdravlju.
+            </p>
+            <div class="hero-actions">
+                <button mat-raised-button class="btn-primary" routerLink="/register">
+                    <mat-icon>rocket_launch</mat-icon> Započni put
+                </button>
+                <button mat-stroked-button class="btn-secondary" routerLink="/login">
+                    <mat-icon>login</mat-icon> Prijavi se
+                </button>
+            </div>
+            <div class="hero-stats">
+                <div class="stat">
+                    <span class="stat-number">{{ brojTerapeuta !== null ? brojTerapeuta : '—' }}</span>
+                    <span class="stat-label">Terapeuta</span>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="stat">
+                    <span class="stat-number">{{ prosecnaOcena !== null ? (prosecnaOcena | number:'1.1-1') + '/5' : '—' }}</span>
+                    <span class="stat-label">Prosečna ocena</span>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="stat">
+                    <span class="stat-number">{{ brojSadrzaja !== null ? brojSadrzaja : '—' }}</span>
+                    <span class="stat-label">Sadržaja u biblioteci</span>
+                </div>
+            </div>
+        </div>
+        <div class="hero-visual">
+            <div class="hero-illustration">
+                <div class="floating-card card-1">
+                    <span>📊</span>
+                    <span>Prati raspoloženje</span>
+                </div>
+                <div class="floating-card card-2">
+                    <span>📝</span>
+                    <span>Vodi dnevnik</span>
+                </div>
+                <div class="floating-card card-3">
+                    <span>💬</span>
+                    <span>Podrška terapeuta</span>
+                </div>
+                <div class="floating-card card-4">
+                    <span>🧘</span>
+                    <span>Trenutak za sebe</span>
+                </div>
+                <div class="floating-card card-5">
+                    <span>📈</span>
+                    <span>Vidi napredak</span>
+                </div>
+                <div class="floating-card card-6">
+                    <span>🎯</span>
+                    <span>Postavi cilj</span>
+                </div>
+                <div class="hero-circle"></div>
+                <div class="hero-circle-glow"></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="features" id="features">
+    <div class="features-container">
+        <div class="section-header">
+            <span class="section-tag">Funkcije</span>
+            <h2>Sve što ti treba za brigu o sebi</h2>
+            <p>Alati dizajnirani da ti pomognu da razumeš i unaprediš svoje mentalno zdravlje.</p>
+        </div>
+
+        <div class="features-grid">
+            <div class="feature-card" *ngFor="let feature of features">
+                <div class="feature-icon">
+                    <mat-icon>{{ feature.icon }}</mat-icon>
+                </div>
+                <h3>{{ feature.title }}</h3>
+                <p>{{ feature.description }}</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="testimonials" id="about">
+    <div class="testimonials-container">
+        <div class="section-header">
+            <span class="section-tag">Utisci</span>
+            <h2>Šta kažu naši korisnici</h2>
+            <p>Vaša iskustva nam puno znače. Podelite svoj utisak o MindCare aplikaciji.</p>
+        </div>
+
+        <!-- Forma za unos recenzije (samo ulogovani korisnici) -->
+        <app-review-form *ngIf="authService.isAuthenticated()"
+                         (reviewSubmitted)="reviewList.refresh()">
+        </app-review-form>
+
+        <!-- Poruka za neulogovane -->
+        <div class="login-prompt" *ngIf="!authService.isAuthenticated()">
+            <mat-icon>lock_open</mat-icon>
+            <p>
+                <a routerLink="/login">Prijavite se</a> ili
+                <a routerLink="/register">registrujte</a> da biste ostavili recenziju.
+            </p>
+        </div>
+
+        <!-- Lista recenzija -->
+        <app-review-list #reviewList></app-review-list>
+    </div>
+</section>
+
+<section class="cta-section" id="contact">
+    <div class="cta-container">
+        <div class="cta-content">
+            <h2>Spreman da započneš svoj put?</h2>
+            <p>Pridruži se hiljadama korisnika koji svakodnevno rade na svom mentalnom zdravlju.</p>
+            <button mat-raised-button class="btn-primary" routerLink="/register">
+                <mat-icon>person_add</mat-icon> Besplatna registracija
+            </button>
+        </div>
+    </div>
+</section>

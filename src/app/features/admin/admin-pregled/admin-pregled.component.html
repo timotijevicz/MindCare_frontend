@@ -1,0 +1,37 @@
+<div class="page">
+    <div class="page-container">
+
+        <header class="page-header">
+            <h1>Admin pregled</h1>
+            <p>Osnovna statistika sistema.</p>
+        </header>
+
+        <div class="loading" *ngIf="isLoading"><mat-spinner diameter="28"></mat-spinner></div>
+
+        <div class="stat-grid" *ngIf="!isLoading">
+            <a class="stat-card" routerLink="/admin/korisnici">
+                <span class="stat-value">{{ brojKlijenata }}</span>
+                <span class="stat-label">registrovanih klijenata</span>
+            </a>
+            <a class="stat-card" routerLink="/admin/korisnici">
+                <span class="stat-value">{{ brojTerapeuta }}</span>
+                <span class="stat-label">registrovanih terapeuta</span>
+            </a>
+            <a class="stat-card" routerLink="/admin/sadrzaj">
+                <span class="stat-value">{{ brojSadrzaja }}</span>
+                <span class="stat-label">edukativnih sadržaja</span>
+            </a>
+            <a class="stat-card" routerLink="/admin/reviews">
+                <span class="stat-value">{{ brojRecenzija }}</span>
+                <span class="stat-label">recenzija ukupno</span>
+            </a>
+        </div>
+
+        <div class="card pending-card" *ngIf="!isLoading && recenzijeNaCekanju > 0">
+            <span class="pending-count">{{ recenzijeNaCekanju }}</span>
+            <span>{{ recenzijeNaCekanju === 1 ? 'recenzija čeka' : 'recenzije/a čekaju' }} na moderaciju</span>
+            <a routerLink="/admin/reviews">Pregledaj →</a>
+        </div>
+
+    </div>
+</div>

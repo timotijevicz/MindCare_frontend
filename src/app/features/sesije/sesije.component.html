@@ -1,0 +1,134 @@
+<div class="page">
+    <div class="page-container">
+
+        <header class="page-header">
+            <div>
+                <h1>Sesije i poruke</h1>
+                <p>Zakaži termin i ostani u kontaktu sa svojim terapeutom.</p>
+            </div>
+        </header>
+
+        <div class="tabs">
+            <button class="tab-btn" [class.active]="tab === 'zakazivanja'" (click)="postaviTab('zakazivanja')">Zakazivanja</button>
+            <button class="tab-btn" [class.active]="tab === 'poruke'" (click)="postaviTab('poruke')">Poruke</button>
+        </div>
+
+        <!-- ZAKAZIVANJA -->
+        <div *ngIf="tab === 'zakazivanja'">
+            <div class="section-head">
+                <button mat-raised-button class="btn-new" (click)="otvoriNovoZakazivanje()" [disabled]="!terapeuti.length">
+                    <mat-icon>add</mat-icon> Zakaži sesiju
+                </button>
+            </div>
+
+            <div class="loading" *ngIf="isLoadingZakazivanja"><mat-spinner diameter="28"></mat-spinner></div>
+            <div class="empty" *ngIf="!isLoadingZakazivanja && !zakazivanja.length">Još nemaš zakazanih sesija.</div>
+
+            <ng-template #redSesije let-z>
+                <div class="card row-card" [class.row-rejected]="z.status === 'Odbijeno'">
+                    <div class="row-icon"><mat-icon>event</mat-icon></div>
+                    <div class="row-body">
+                        <span class="row-title">{{ z.imeTerapeuta }}</span>
+                        <span class="row-sub">{{ z.datumZakazane | date:'dd.MM.yyyy. HH:mm' }}</span>
+                        <span class="row-note" *ngIf="z.napomena">{{ z.napomena }}</span>
+                        <span class="row-status-note" *ngIf="napomenaZaStatus(z)" [class.warn]="z.status === 'Odbijeno'">{{ napomenaZaStatus(z) }}</span>
+                    </div>
+                    <span class="status-badge" [ngClass]="statusBoja[z.status] || 'status-scheduled'">{{ z.status }}</span>
+                    <button mat-raised-button class="btn-join" *ngIf="mozePridruzitiPozivu(z)" (click)="pridruziSePozivu(z)">
+                        <mat-icon>videocam</mat-icon> Pridruži se
+                    </button>
+                    <button mat-icon-button *ngIf="mozeSeOtkazati(z)" (click)="otkaziZakazivanje(z)" aria-label="Otkaži">
+                        <mat-icon>close</mat-icon>
+                    </button>
+                </div>
+            </ng-template>
+
+            <div class="list" *ngIf="!isLoadingZakazivanja">
+                <ng-container *ngFor="let z of predstojeceZakazivanja">
+                    <ng-container *ngTemplateOutlet="redSesije; context: { $implicit: z }"></ng-container>
+                </ng-container>
+                <div class="empty small" *ngIf="!predstojeceZakazivanja.length && zakazivanja.length">Nema predstojećih sesija.</div>
+            </div>
+
+            <div class="history-toggle" *ngIf="istorijaZakazivanja.length" (click)="istorijaOtvorena = !istorijaOtvorena">
+                <mat-icon>{{ istorijaOtvorena ? 'expand_less' : 'expand_more' }}</mat-icon>
+                <span>{{ istorijaOtvorena ? 'Sakrij' : 'Prikaži' }} istoriju ({{ istorijaZakazivanja.length }})</span>
+            </div>
+
+            <div class="list history-list" *ngIf="istorijaOtvorena">
+                <ng-container *ngFor="let z of istorijaZakazivanja">
+                    <ng-container *ngTemplateOutlet="redSesije; context: { $implicit: z }"></ng-container>
+                </ng-container>
+            </div>
+        </div>
+
+        <!-- PORUKE -->
+        <div *ngIf="tab === 'poruke'" class="messages-layout">
+            <div class="card therapist-select">
+                <label>Razgovor sa:</label>
+                <select [(ngModel)]="izabraniTerapeutId" (ngModelChange)="izaberiTerapeuta($event)">
+                    <option value="">Izaberi terapeuta…</option>
+                    <option *ngFor="let t of terapeuti" [value]="t.korisnikId">{{ t.ime }} {{ t.prezime }}{{ !t.dostupan ? ' (ne prima nove klijente)' : '' }}</option>
+                </select>
+            </div>
+
+            <div class="card chat-card" *ngIf="izabraniTerapeutId">
+                <div class="loading" *ngIf="isLoadingPoruke"><mat-spinner diameter="24"></mat-spinner></div>
+
+                <div class="chat-thread" *ngIf="!isLoadingPoruke">
+                    <div class="empty" *ngIf="!poruke.length">Još nema poruka. Napiši prvu!</div>
+                    <div class="msg" *ngFor="let p of poruke" [class.mine]="jeMoja(p)">
+                        <div class="msg-bubble">{{ p.sadrzaj }}</div>
+                        <span class="msg-time">{{ p.datumSlanja | date:'dd.MM. HH:mm' }}</span>
+                    </div>
+                </div>
+
+                <div class="chat-input-row">
+                    <input type="text" placeholder="Napiši poruku…" [(ngModel)]="novaPoruka" (keyup.enter)="posaljiPoruku()">
+                    <button mat-icon-button (click)="posaljiPoruku()" [disabled]="isSendingPoruka" aria-label="Pošalji">
+                        <mat-icon>send</mat-icon>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Modal: novo zakazivanje -->
+    <div class="modal-backdrop" *ngIf="zakazivanjeFormOtvoren" (click)="zatvoriZakazivanjeForm()">
+        <form class="modal-card" [formGroup]="zakazivanjeForm" (ngSubmit)="sacuvajZakazivanje()" (click)="$event.stopPropagation()">
+            <div class="modal-header">
+                <h2>Zakaži sesiju</h2>
+                <button type="button" mat-icon-button (click)="zatvoriZakazivanjeForm()"><mat-icon>close</mat-icon></button>
+            </div>
+            <div class="text-field">
+                <label>Terapeut</label>
+                <select formControlName="terapeutId">
+                    <option *ngFor="let t of terapeuti" [value]="t.terapeutId">{{ t.ime }} {{ t.prezime }} — {{ t.zvanje }}{{ !t.dostupan ? ' (ne prima nove klijente)' : '' }}</option>
+                </select>
+            </div>
+
+            <div class="therapist-info" *ngIf="izabraniTerapeutDetalji as t">
+                <p class="therapist-info-desc" *ngIf="t.opisPrakse">{{ t.opisPrakse }}</p>
+                <div class="therapist-info-row">
+                    <span *ngIf="t.licenca"><mat-icon>verified</mat-icon> {{ t.licenca }}</span>
+                    <span *ngIf="t.satnicaKonzultacije"><mat-icon>payments</mat-icon> {{ t.satnicaKonzultacije }} RSD / sesija</span>
+                    <span [class.warn]="!t.dostupan" [class.ok]="t.dostupan"><mat-icon>circle</mat-icon> {{ t.dostupan ? 'Dostupan' : 'Trenutno nedostupan' }}</span>
+                </div>
+            </div>
+
+            <div class="text-field">
+                <label>Datum i vreme</label>
+                <input type="datetime-local" formControlName="datumZakazane">
+            </div>
+            <div class="text-field">
+                <label>Napomena (opciono)</label>
+                <input type="text" formControlName="napomena" placeholder="O čemu bi voleo/la da razgovaraš?">
+            </div>
+            <button mat-raised-button type="submit" class="btn-save" [disabled]="isSavingZakazivanje">
+                <mat-spinner *ngIf="isSavingZakazivanje" diameter="18"></mat-spinner>
+                <span *ngIf="!isSavingZakazivanje">Zakaži</span>
+            </button>
+        </form>
+    </div>
+</div>

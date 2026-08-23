@@ -1,0 +1,130 @@
+<div class="page">
+    <div class="page-container">
+
+        <header class="page-header">
+            <h1>Dnevno raspoloženje</h1>
+            <p>{{ unosDanas ? 'Već si danas zabeležio/la raspoloženje — možeš ga izmeniti ispod.' : 'Kako se danas osećaš?' }}</p>
+        </header>
+
+        <div class="layout">
+            <form class="card entry-form" [formGroup]="form" (ngSubmit)="onSubmit()">
+                <div class="emoji-row">
+                    <button type="button" *ngFor="let emoji of emotikoni"
+                            class="emoji-btn"
+                            [class.selected]="form.value.emotikon === emoji"
+                            (click)="biraEmotikon(emoji)">{{ emoji }}</button>
+                </div>
+
+                <div class="scale-field">
+                    <div class="scale-label">
+                        <span>Ocena raspoloženja</span>
+                        <span class="scale-value">{{ form.value.ocenaRaspolozenja }}/10</span>
+                    </div>
+                    <input type="range" min="1" max="10" formControlName="ocenaRaspolozenja" class="slider mood-slider">
+                </div>
+
+                <div class="text-field">
+                    <label>Opis (opciono)</label>
+                    <textarea formControlName="opis" rows="2" placeholder="Šta se danas dešavalo?"></textarea>
+                </div>
+
+                <div class="text-field">
+                    <label>Uzroci stresa (opciono)</label>
+                    <textarea formControlName="uzrociStresa" rows="2" placeholder="Šta ti je izazvalo stres danas?"></textarea>
+                </div>
+
+                <div class="text-field">
+                    <label>Afirmacija / pozitivan trenutak (opciono)</label>
+                    <textarea formControlName="afirmacija" rows="2" placeholder="Nešto dobro što se desilo, ili afirmacija za sebe"></textarea>
+                </div>
+
+                <div class="scale-grid">
+                    <div class="scale-field">
+                        <div class="scale-label">
+                            <span>Kvalitet sna</span>
+                            <span class="scale-value">{{ form.value.kvalitetSna }}/10</span>
+                        </div>
+                        <input type="range" min="1" max="10" formControlName="kvalitetSna" class="slider">
+                    </div>
+                    <div class="scale-field">
+                        <div class="scale-label">
+                            <span>Kvalitet ishrane</span>
+                            <span class="scale-value">{{ form.value.kvalitetIshrane }}/10</span>
+                        </div>
+                        <input type="range" min="1" max="10" formControlName="kvalitetIshrane" class="slider">
+                    </div>
+                    <div class="scale-field">
+                        <div class="scale-label">
+                            <span>Fizička aktivnost</span>
+                            <span class="scale-value">{{ form.value.nivoFizickeAktivnosti }}/10</span>
+                        </div>
+                        <input type="range" min="1" max="10" formControlName="nivoFizickeAktivnosti" class="slider">
+                    </div>
+                </div>
+
+                <button mat-raised-button type="submit" class="btn-save" [disabled]="isSaving">
+                    <mat-spinner *ngIf="isSaving" diameter="18"></mat-spinner>
+                    <span *ngIf="!isSaving">{{ unosDanas ? 'Ažuriraj unos' : 'Sačuvaj raspoloženje' }}</span>
+                </button>
+            </form>
+
+            <aside class="side-column">
+                <div class="card stats-card" *ngIf="statistika">
+                    <h3>Poslednjih 30 dana</h3>
+                    <div class="stat-row">
+                        <span class="stat-value">{{ statistika.prosecnaOcena | number:'1.1-1' }}</span>
+                        <span class="stat-label">prosečna ocena</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-value">{{ statistika.brojUnosa }}</span>
+                        <span class="stat-label">broj unosa</span>
+                    </div>
+                    <div class="mini-chart" *ngIf="dnevniProseci.length">
+                        <div class="mini-bar" *ngFor="let d of dnevniProseci"
+                             [style.height.%]="d.prosek * 10"
+                             [title]="(d.datum | date:'dd.MM.') + ' — ' + (d.prosek | number:'1.1-1')"
+                             [class.empty-bar]="d.prosek === 0"></div>
+                    </div>
+                </div>
+
+                <div class="card weekday-card" *ngIf="prosekPoDanu.length">
+                    <h3>Po danu u nedelji</h3>
+                    <p class="weekday-hint" *ngIf="najlosijiDan">
+                        Najčešće ti je teže <strong>{{ najlosijiDan.naziv.toLowerCase() }}om</strong> — prosek {{ najlosijiDan.prosek | number:'1.1-1' }}/10.
+                    </p>
+                    <div class="weekday-chart">
+                        <div class="weekday-row" *ngFor="let d of prosekPoDanu" [class.worst]="najlosijiDan && d.naziv === najlosijiDan.naziv">
+                            <span class="weekday-label">{{ d.kratica }}</span>
+                            <div class="weekday-track">
+                                <div class="weekday-fill" [style.width.%]="d.prosek * 10"></div>
+                            </div>
+                            <span class="weekday-value">{{ d.prosek > 0 ? (d.prosek | number:'1.1-1') : '—' }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card history-card">
+                    <h3>Istorija unosa</h3>
+                    <div *ngIf="isLoading" class="loading"><mat-spinner diameter="24"></mat-spinner></div>
+                    <div *ngIf="!isLoading && !istorija.length" class="empty">Još nema unosa.</div>
+                    <ul class="history-list" *ngIf="!isLoading">
+                        <li *ngFor="let r of istorija">
+                            <span class="h-emoji">{{ r.emotikon || '🙂' }}</span>
+                            <div class="h-body">
+                                <div class="h-top">
+                                    <span class="h-date">{{ r.datumUnosa | date:'dd.MM.yyyy.' }}</span>
+                                    <span class="h-score">{{ r.ocenaRaspolozenja }}/10</span>
+                                </div>
+                                <p class="h-desc" *ngIf="r.opis">{{ r.opis }}</p>
+                            </div>
+                            <button mat-icon-button (click)="obrisi(r.raspolozenjeId)" aria-label="Obriši unos">
+                                <mat-icon>delete_outline</mat-icon>
+                            </button>
+                        </li>
+                    </ul>
+                </div>
+            </aside>
+        </div>
+
+    </div>
+</div>

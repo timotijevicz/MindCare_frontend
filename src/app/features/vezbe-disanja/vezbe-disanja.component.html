@@ -1,0 +1,46 @@
+<div class="page">
+    <div class="page-container">
+
+        <header class="page-header">
+            <h1>Vežbe disanja</h1>
+            <p>Nekoliko minuta vođenog disanja za trenutak mira, gde god da si.</p>
+        </header>
+
+        <div class="sablon-izbor" *ngIf="!pokrenuto">
+            <button class="sablon-card" *ngFor="let s of sabloni" [class.active]="s.kljuc === izabraniSablon.kljuc" (click)="izaberiSablon(s)">
+                <span class="sablon-naziv">{{ s.naziv }}</span>
+                <span class="sablon-opis">{{ s.opis }}</span>
+            </button>
+        </div>
+
+        <div class="card vezba-card">
+            <div class="krug-scena">
+                <div class="krug" [class.aktivan]="pokrenuto"
+                     [style.transform]="pokrenuto ? 'scale(' + trenutnaFaza.skala + ')' : 'scale(1)'"
+                     [style.transitionDuration]="pokrenuto ? trenutnaFaza.trajanjeSekundi + 's' : '0.6s'">
+                    <span class="krug-tekst" *ngIf="pokrenuto">{{ trenutnaFaza.naziv }}</span>
+                    <span class="krug-tekst" *ngIf="!pokrenuto">Spreman/na?</span>
+                </div>
+            </div>
+
+            <p class="uputstvo" *ngIf="pokrenuto">{{ trenutnaFaza.uputstvo }}</p>
+            <p class="uputstvo muted" *ngIf="!pokrenuto">Izaberi tehniku iznad i klikni "Počni" kada budeš spreman/na.</p>
+
+            <div class="brojac" *ngIf="pokrenuto">{{ preostaloSekundi }}s</div>
+
+            <div class="akcije">
+                <button mat-raised-button class="btn-start" *ngIf="!pokrenuto" (click)="pokreni()">
+                    <mat-icon>play_arrow</mat-icon> Počni
+                </button>
+                <button mat-stroked-button class="btn-stop" *ngIf="pokrenuto" (click)="zaustavi()">
+                    <mat-icon>stop</mat-icon> Zaustavi
+                </button>
+            </div>
+
+            <p class="ciklusi" *ngIf="pokrenuto && zavrsenihCiklusa > 0">
+                Završenih ciklusa: {{ zavrsenihCiklusa }}
+            </p>
+        </div>
+
+    </div>
+</div>

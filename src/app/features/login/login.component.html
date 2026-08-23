@@ -1,0 +1,81 @@
+<div class="login-page">
+    <div class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <div class="login-brand">
+                    <span class="brand-icon">🧠</span>
+                    <span class="brand-name">MindCare</span>
+                </div>
+                <h1>Dobrodošli nazad</h1>
+                <p>Prijavite se da nastavite svoj put ka boljem mentalnom zdravlju.</p>
+            </div>
+
+            <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="login-form">
+                <mat-form-field appearance="outline" class="form-field">
+                    <mat-label>Email adresa</mat-label>
+                    <input matInput type="email" formControlName="email" placeholder="tvoja@email.com" autocomplete="email">
+                    <mat-icon matPrefix>email</mat-icon>
+                    <mat-error *ngIf="loginForm.get('email')?.hasError('required') && loginForm.get('email')?.touched">
+                        Email je obavezan
+                    </mat-error>
+                    <mat-error *ngIf="loginForm.get('email')?.hasError('email') && loginForm.get('email')?.touched">
+                        Unesite ispravnu email adresu
+                    </mat-error>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" class="form-field">
+                    <mat-label>Lozinka</mat-label>
+                    <input matInput [type]="hidePassword ? 'password' : 'text'" formControlName="password"
+                    placeholder="••••••••" autocomplete="current-password">
+                    <mat-icon matPrefix>lock</mat-icon>
+                    <button mat-icon-button matSuffix type="button" (click)="hidePassword = !hidePassword" tabindex="-1">
+                        <mat-icon>{{ hidePassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+                    </button>
+                    <mat-error *ngIf="loginForm.get('password')?.hasError('required') && loginForm.get('password')?.touched">
+                        Lozinka je obavezna
+                    </mat-error>
+                    <mat-error *ngIf="loginForm.get('password')?.hasError('minlength') && loginForm.get('password')?.touched">
+                        Lozinka mora imati najmanje 6 karaktera
+                    </mat-error>
+                </mat-form-field>
+
+                <div class="login-options">
+                    <mat-checkbox formControlName="rememberMe" color="primary">Zapamti me</mat-checkbox>
+                    <a routerLink="/zaboravljena-lozinka" class="forgot-password">Zaboravili ste lozinku?</a>
+                </div>
+
+                <button mat-raised-button type="submit" class="btn-login" [disabled]="loginForm.invalid || isLoading">
+                    <mat-icon *ngIf="!isLoading">login</mat-icon>
+                    <mat-spinner diameter="20" *ngIf="isLoading"></mat-spinner>
+                    <span *ngIf="!isLoading">Prijavi se</span>
+                    <span *ngIf="isLoading">Prijavljivanje...</span>
+                </button>
+
+                <div class="login-footer">
+                    <p>Nemate nalog? <a routerLink="/register">Registrujte se</a></p>
+                </div>
+            </form>
+        </div>
+
+        <div class="login-info">
+            <div class="info-content">
+                <h2>Siguran put ka boljem mentalnom zdravlju</h2>
+                <ul>
+                   
+                    <li>
+                        <mat-icon>lock</mat-icon>
+                        <span>GDPR i HIPAA usklađenost</span>
+                    </li>
+                    <li>
+                        <mat-icon>psychology</mat-icon>
+                        <span>Podrška od strane licenciranih terapeuta</span>
+                    </li>
+                    <li>
+                        <mat-icon>trending_up</mat-icon>
+                        <span>Prati svoj napredak kroz vreme</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>

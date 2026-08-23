@@ -1,0 +1,98 @@
+<div class="page">
+    <div class="page-container">
+
+        <header class="page-header">
+            <div>
+                <h1>Dnevnik misli</h1>
+                <p>Privatan prostor za tvoje misli, brige i zahvalnosti.</p>
+            </div>
+            <button mat-raised-button class="btn-new" (click)="otvoriNovu()">
+                <mat-icon>add</mat-icon> Nova beleška
+            </button>
+        </header>
+
+        <div class="search-row">
+            <mat-icon>search</mat-icon>
+            <input type="text" [formControl]="pretragaControl" placeholder="Pretraži po naslovu ili sadržaju...">
+            <button *ngIf="pretragaControl.value" class="clear-search" (click)="pretragaControl.setValue('')" aria-label="Obriši pretragu">
+                <mat-icon>close</mat-icon>
+            </button>
+        </div>
+
+        <div class="filters" [class.disabled]="!!pretragaControl.value">
+            <button class="chip" [class.active]="filterKategorija === ''" (click)="postaviFilter('')">Sve</button>
+            <button class="chip" *ngFor="let k of kategorije" [class.active]="filterKategorija === k" (click)="postaviFilter(k)">{{ k }}</button>
+        </div>
+
+        <div class="loading" *ngIf="isLoading"><mat-spinner diameter="28"></mat-spinner></div>
+        <div class="empty" *ngIf="!isLoading && !beleske.length">
+            {{ pretragaControl.value ? 'Nema beleški koje odgovaraju pretrazi.' : 'Još nema beleški u ovoj kategoriji.' }}
+        </div>
+
+        <div class="notes-grid" *ngIf="!isLoading">
+            <div class="note-card" *ngFor="let b of beleske">
+                <div class="note-top">
+                    <span class="tag" [attr.data-kategorija]="b.kategorija">{{ b.kategorija }}</span>
+                    <span class="note-date">{{ b.datumKreiranja | date:'dd.MM.yyyy.' }}</span>
+                </div>
+                <h3 class="note-title">{{ b.naslov }}</h3>
+                <p class="note-body">{{ b.sadrzaj }}</p>
+
+                <div class="note-footer">
+                    <div class="share-block" *ngIf="!b.deljena">
+                        <select #sel class="share-select" (change)="podeliSaTerapeutom(b, sel.value); sel.value=''">
+                            <option value="">Podeli sa terapeutom…</option>
+                            <option *ngFor="let t of terapeuti" [value]="t.korisnikId">{{ t.ime }} {{ t.prezime }}</option>
+                        </select>
+                    </div>
+                    <div class="share-block shared" *ngIf="b.deljena">
+                        <mat-icon>check_circle</mat-icon>
+                        <span>Podeljeno sa terapeutom</span>
+                        <button class="link-btn" (click)="ukiniDeljenje(b)">Ukini</button>
+                    </div>
+
+                    <div class="note-actions">
+                        <button mat-icon-button (click)="otvoriIzmenu(b)" aria-label="Izmeni belešku">
+                            <mat-icon>edit</mat-icon>
+                        </button>
+                        <button mat-icon-button (click)="obrisi(b)" aria-label="Obriši belešku">
+                            <mat-icon>delete_outline</mat-icon>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="modal-backdrop" *ngIf="formOtvoren" (click)="zatvoriForm()">
+        <form class="modal-card" [formGroup]="form" (ngSubmit)="onSubmit()" (click)="$event.stopPropagation()">
+            <div class="modal-header">
+                <h2>{{ urediId ? 'Izmeni belešku' : 'Nova beleška' }}</h2>
+                <button type="button" mat-icon-button (click)="zatvoriForm()"><mat-icon>close</mat-icon></button>
+            </div>
+
+            <div class="text-field">
+                <label>Naslov</label>
+                <input type="text" formControlName="naslov" placeholder="Naslov beleške">
+            </div>
+
+            <div class="text-field">
+                <label>Kategorija</label>
+                <select formControlName="kategorija">
+                    <option *ngFor="let k of kategorije" [value]="k">{{ k }}</option>
+                </select>
+            </div>
+
+            <div class="text-field">
+                <label>Sadržaj</label>
+                <textarea formControlName="sadrzaj" rows="6" placeholder="Šta ti je na umu?"></textarea>
+            </div>
+
+            <button mat-raised-button type="submit" class="btn-save" [disabled]="isSaving">
+                <mat-spinner *ngIf="isSaving" diameter="18"></mat-spinner>
+                <span *ngIf="!isSaving">Sačuvaj</span>
+            </button>
+        </form>
+    </div>
+</div>

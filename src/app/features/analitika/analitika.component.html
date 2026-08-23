@@ -1,0 +1,125 @@
+<div class="page">
+    <div class="page-container">
+
+        <header class="page-header">
+            <div>
+                <h1>Praćenje napretka</h1>
+                <p>Kako se tvoje raspoloženje kretalo kroz vreme.</p>
+            </div>
+            <div class="header-actions">
+                <div class="period-toggle">
+                    <button [class.active]="period === 7" (click)="promeniPeriod(7)">7 dana</button>
+                    <button [class.active]="period === 30" (click)="promeniPeriod(30)">30 dana</button>
+                    <button [class.active]="period === 90" (click)="promeniPeriod(90)">90 dana</button>
+                </div>
+                <button mat-stroked-button class="btn-export" (click)="izvezuIzvestaj()" [disabled]="isExporting">
+                    <mat-spinner *ngIf="isExporting" diameter="16"></mat-spinner>
+                    <ng-container *ngIf="!isExporting"><mat-icon>download</mat-icon> Izveštaj</ng-container>
+                </button>
+            </div>
+        </header>
+
+        <div class="loading" *ngIf="isLoading"><mat-spinner diameter="28"></mat-spinner></div>
+
+        <ng-container *ngIf="!isLoading && statistika">
+            <div class="stat-cards">
+                <div class="stat-card">
+                    <span class="stat-value">{{ statistika.prosecnaOcena | number:'1.1-1' }}</span>
+                    <span class="stat-label">prosečna ocena</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-value">{{ statistika.brojUnosa }}</span>
+                    <span class="stat-label">unosa u periodu</span>
+                </div>
+                <div class="stat-card" *ngIf="najboljiDan">
+                    <span class="stat-value good">{{ najboljiDan.prosek | number:'1.1-1' }}</span>
+                    <span class="stat-label">najbolji dan ({{ najboljiDan.datum | date:'dd.MM.' }})</span>
+                </div>
+                <div class="stat-card" *ngIf="najgoriDan">
+                    <span class="stat-value bad">{{ najgoriDan.prosek | number:'1.1-1' }}</span>
+                    <span class="stat-label">najteži dan ({{ najgoriDan.datum | date:'dd.MM.' }})</span>
+                </div>
+            </div>
+
+            <div class="card chart-card">
+                <h3>Raspoloženje kroz vreme</h3>
+                <div class="bar-chart" *ngIf="dnevniPodaci.length">
+                    <div class="bar-col" *ngFor="let d of dnevniPodaci">
+                        <div class="bar" [class.empty]="d.prosek === 0" [style.height.%]="d.prosek * 10"
+                             [title]="(d.datum | date:'dd.MM.') + ' — ' + (d.prosek | number:'1.1-1')"></div>
+                    </div>
+                </div>
+                <div class="chart-axis" *ngIf="dnevniPodaci.length">
+                    <span>{{ dnevniPodaci[0].datum | date:'dd.MM.' }}</span>
+                    <span>{{ dnevniPodaci[dnevniPodaci.length - 1].datum | date:'dd.MM.' }}</span>
+                </div>
+                <p class="empty-msg" *ngIf="!dnevniPodaci.length">Nema dovoljno podataka za prikaz.</p>
+            </div>
+
+            <div class="two-col">
+                <div class="card">
+                    <h3>Obrazac po danima u nedelji</h3>
+                    <p class="card-sub">Prosečno raspoloženje po danu — pomaže da uočiš da li ti je npr. ponedeljkom teže.</p>
+                    <div class="weekday-list" *ngIf="poDanuUNedelji.length">
+                        <div class="weekday-row" *ngFor="let d of poDanuUNedelji">
+                            <span class="weekday-name">{{ d.naziv }}</span>
+                            <div class="weekday-bar-track">
+                                <div class="weekday-bar" [style.width.%]="d.prosek * 10"></div>
+                            </div>
+                            <span class="weekday-value">{{ d.prosek | number:'1.1-1' }}</span>
+                        </div>
+                    </div>
+                    <p class="empty-msg" *ngIf="!poDanuUNedelji.length">Unesi raspoloženje nekoliko puta da bi se pojavio obrazac.</p>
+                </div>
+
+                <div class="card">
+                    <h3>Teme u dnevniku misli</h3>
+                    <p class="card-sub">Najčešće kategorije beleški koje vodiš.</p>
+                    <div class="weekday-list" *ngIf="kategorijeBroj.length">
+                        <div class="weekday-row" *ngFor="let k of kategorijeBroj">
+                            <span class="weekday-name">{{ k.naziv }}</span>
+                            <div class="weekday-bar-track">
+                                <div class="weekday-bar accent" [style.width.%]="(k.broj / maxKategorijaBroj) * 100"></div>
+                            </div>
+                            <span class="weekday-value">{{ k.broj }}</span>
+                        </div>
+                    </div>
+                    <p class="empty-msg" *ngIf="!kategorijeBroj.length">Još nema beleški u dnevniku.</p>
+                </div>
+            </div>
+
+            <div class="two-col">
+                <div class="card">
+                    <h3>Česti uzroci stresa</h3>
+                    <p class="card-sub">Šta se najčešće ponavlja u tvojim unosima raspoloženja.</p>
+                    <div class="weekday-list" *ngIf="uzrociStresa.length">
+                        <div class="weekday-row" *ngFor="let u of uzrociStresa">
+                            <span class="weekday-name">{{ u.naziv }}</span>
+                            <div class="weekday-bar-track">
+                                <div class="weekday-bar bad" [style.width.%]="(u.broj / maxUzrokBroj) * 100"></div>
+                            </div>
+                            <span class="weekday-value">{{ u.broj }}</span>
+                        </div>
+                    </div>
+                    <p class="empty-msg" *ngIf="!uzrociStresa.length">Još nema ponovljenih uzroka stresa u tvojim unosima.</p>
+                </div>
+
+                <div class="card">
+                    <h3>Česti pozitivni događaji</h3>
+                    <p class="card-sub">Šta ti se najčešće ponavlja kao dobra stvar ili afirmacija.</p>
+                    <div class="weekday-list" *ngIf="pozitivniDogadjaji.length">
+                        <div class="weekday-row" *ngFor="let p of pozitivniDogadjaji">
+                            <span class="weekday-name">{{ p.naziv }}</span>
+                            <div class="weekday-bar-track">
+                                <div class="weekday-bar good" [style.width.%]="(p.broj / maxPozitivanBroj) * 100"></div>
+                            </div>
+                            <span class="weekday-value">{{ p.broj }}</span>
+                        </div>
+                    </div>
+                    <p class="empty-msg" *ngIf="!pozitivniDogadjaji.length">Još nema ponovljenih pozitivnih događaja u tvojim unosima.</p>
+                </div>
+            </div>
+        </ng-container>
+
+    </div>
+</div>

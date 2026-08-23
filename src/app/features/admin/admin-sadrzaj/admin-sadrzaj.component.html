@@ -1,0 +1,80 @@
+<div class="page">
+    <div class="page-container">
+
+        <header class="page-header">
+            <div>
+                <h1>Edukativni sadržaj</h1>
+                <p>Upravljanje člancima, video snimcima, meditacijama i vežbama.</p>
+            </div>
+            <button mat-raised-button class="btn-new" (click)="otvoriNovi()">
+                <mat-icon>add</mat-icon> Novi sadržaj
+            </button>
+        </header>
+
+        <div class="loading" *ngIf="isLoading"><mat-spinner diameter="28"></mat-spinner></div>
+        <div class="empty" *ngIf="!isLoading && !sadrzaji.length">Još nema dodatog sadržaja.</div>
+
+        <div class="table-wrap" *ngIf="!isLoading && sadrzaji.length">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Naslov</th>
+                        <th>Kategorija</th>
+                        <th>Autor</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let s of sadrzaji">
+                        <td>
+                            <span class="row-title">{{ s.naslov }}</span>
+                            <a [href]="s.url" target="_blank" rel="noopener" class="row-link">{{ s.url }}</a>
+                        </td>
+                        <td><span class="tag">{{ s.kategorija }}</span></td>
+                        <td>{{ s.autor || '—' }}</td>
+                        <td class="actions-cell">
+                            <button mat-icon-button (click)="otvoriIzmenu(s)" aria-label="Izmeni"><mat-icon>edit</mat-icon></button>
+                            <button mat-icon-button (click)="obrisi(s)" aria-label="Obriši"><mat-icon>delete_outline</mat-icon></button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+    <div class="modal-backdrop" *ngIf="formOtvoren" (click)="zatvori()">
+        <form class="modal-card" [formGroup]="form" (ngSubmit)="sacuvaj()" (click)="$event.stopPropagation()">
+            <div class="modal-header">
+                <h2>{{ urediId ? 'Izmeni sadržaj' : 'Novi sadržaj' }}</h2>
+                <button type="button" mat-icon-button (click)="zatvori()"><mat-icon>close</mat-icon></button>
+            </div>
+            <div class="text-field">
+                <label>Naslov</label>
+                <input type="text" formControlName="naslov">
+            </div>
+            <div class="text-field">
+                <label>Kategorija</label>
+                <select formControlName="kategorija">
+                    <option *ngFor="let k of kategorije" [value]="k">{{ k }}</option>
+                </select>
+            </div>
+            <div class="text-field">
+                <label>Opis</label>
+                <textarea formControlName="opis" rows="3"></textarea>
+            </div>
+            <div class="text-field">
+                <label>URL</label>
+                <input type="url" formControlName="url" placeholder="https://…">
+            </div>
+            <div class="text-field">
+                <label>Autor (opciono)</label>
+                <input type="text" formControlName="autor">
+            </div>
+            <button mat-raised-button type="submit" class="btn-save" [disabled]="isSaving">
+                <mat-spinner *ngIf="isSaving" diameter="18"></mat-spinner>
+                <span *ngIf="!isSaving">Sačuvaj</span>
+            </button>
+        </form>
+    </div>
+</div>

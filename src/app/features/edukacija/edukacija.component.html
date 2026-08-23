@@ -1,0 +1,39 @@
+<div class="page">
+    <div class="page-container">
+
+        <header class="page-header">
+            <h1>Edukativni sadržaj</h1>
+            <p>Članci, video snimci, meditacije i vežbe za tvoje mentalno zdravlje.</p>
+        </header>
+
+        <div class="search-row">
+            <div class="search-box">
+                <mat-icon>search</mat-icon>
+                <input type="text" placeholder="Pretraži sadržaj…" [(ngModel)]="pretragaTekst" (keyup.enter)="pretrazi()">
+            </div>
+            <button class="search-btn" (click)="pretrazi()">Pretraži</button>
+        </div>
+
+        <div class="filters">
+            <button class="chip" [class.active]="filterKategorija === ''" (click)="postaviFilter('')">Sve</button>
+            <button class="chip" *ngFor="let k of kategorije" [class.active]="filterKategorija === k" (click)="postaviFilter(k)">{{ k }}</button>
+        </div>
+
+        <div class="loading" *ngIf="isLoading"><mat-spinner diameter="28"></mat-spinner></div>
+        <div class="empty" *ngIf="!isLoading && !sadrzaji.length">Nema sadržaja za prikaz.</div>
+
+        <div class="content-grid" *ngIf="!isLoading">
+            <a class="card content-card" *ngFor="let s of sadrzaji" [href]="s.url" target="_blank" rel="noopener">
+                <div class="content-icon"><mat-icon>{{ ikoneKategorije[s.kategorija] || 'menu_book' }}</mat-icon></div>
+                <div class="content-body">
+                    <span class="tag">{{ s.kategorija }}</span>
+                    <h3 class="content-title">{{ s.naslov }}</h3>
+                    <p class="content-desc">{{ s.opis }}</p>
+                    <span class="content-author" *ngIf="s.autor">{{ s.autor }}</span>
+                </div>
+                <mat-icon class="open-icon">open_in_new</mat-icon>
+            </a>
+        </div>
+
+    </div>
+</div>

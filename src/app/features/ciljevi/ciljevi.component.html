@@ -1,0 +1,156 @@
+<div class="page">
+    <div class="page-container">
+
+        <header class="page-header">
+            <div>
+                <h1>Ciljevi i navike</h1>
+                <p>Postavi male korake i prati sopstveni napredak.</p>
+            </div>
+            <button mat-raised-button class="btn-new" *ngIf="tab === 'ciljevi'" (click)="otvoriNoviCilj()">
+                <mat-icon>add</mat-icon> Novi cilj
+            </button>
+            <button mat-raised-button class="btn-new" *ngIf="tab === 'navike'" (click)="otvoriNovuNaviku()">
+                <mat-icon>add</mat-icon> Nova navika
+            </button>
+        </header>
+
+        <div class="tabs">
+            <button class="tab-btn" [class.active]="tab === 'ciljevi'" (click)="postaviTab('ciljevi')">Ciljevi</button>
+            <button class="tab-btn" [class.active]="tab === 'navike'" (click)="postaviTab('navike')">Habit tracker</button>
+        </div>
+
+        <!-- CILJEVI -->
+        <div *ngIf="tab === 'ciljevi'">
+            <div class="loading" *ngIf="isLoadingCiljevi"><mat-spinner diameter="28"></mat-spinner></div>
+            <div class="empty" *ngIf="!isLoadingCiljevi && !ciljevi.length">Još nemaš postavljenih ciljeva.</div>
+
+            <div class="goal-list" *ngIf="!isLoadingCiljevi">
+                <div class="card goal-card" *ngFor="let c of ciljevi">
+                    <div class="goal-top">
+                        <div>
+                            <span class="tag">{{ c.kategorija }}</span>
+                            <h3 class="goal-title">{{ c.nazivCilja }}</h3>
+                        </div>
+                        <button mat-icon-button (click)="obrisiCilj(c)" aria-label="Obriši cilj">
+                            <mat-icon>delete_outline</mat-icon>
+                        </button>
+                    </div>
+                    <p class="goal-desc" *ngIf="c.opis">{{ c.opis }}</p>
+
+                    <div class="progress-track">
+                        <div class="progress-fill" [style.width.%]="c.procenatNapretka"></div>
+                    </div>
+                    <span class="progress-label">{{ c.procenatNapretka }}% završeno</span>
+
+                    <ul class="step-list" *ngIf="c.koraci.length">
+                        <li *ngFor="let k of c.koraci">
+                            <button class="step-check" [class.done]="k.zavrsen" (click)="!k.zavrsen && zavrsiKorak(k.korakId)">
+                                <mat-icon *ngIf="k.zavrsen">check</mat-icon>
+                            </button>
+                            <span [class.done-text]="k.zavrsen">{{ k.opisKoraka }}</span>
+                        </li>
+                    </ul>
+
+                    <div class="add-step-row">
+                        <input type="text" placeholder="Dodaj korak…" [(ngModel)]="noviKorakTekst[c.ciljId]" [ngModelOptions]="{standalone: true}" (keyup.enter)="dodajKorak(c)">
+                        <button mat-icon-button (click)="dodajKorak(c)" aria-label="Dodaj korak"><mat-icon>add</mat-icon></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- NAVIKE -->
+        <div *ngIf="tab === 'navike'">
+            <div class="loading" *ngIf="isLoadingNavike"><mat-spinner diameter="28"></mat-spinner></div>
+            <div class="empty" *ngIf="!isLoadingNavike && !navike.length">Još nemaš dodatih navika.</div>
+
+            <div class="habit-list" *ngIf="!isLoadingNavike">
+                <div class="card habit-card" *ngFor="let n of navike">
+                    <div class="habit-top">
+                        <div>
+                            <span class="tag">{{ n.kategorija }}</span>
+                            <h3 class="goal-title">{{ n.nazivNavike }}</h3>
+                            <span class="habit-freq">{{ n.ucestalost }}</span>
+                        </div>
+                        <button mat-icon-button (click)="obrisiNaviku(n)" aria-label="Obriši naviku">
+                            <mat-icon>delete_outline</mat-icon>
+                        </button>
+                    </div>
+                    <p class="goal-desc" *ngIf="n.opis">{{ n.opis }}</p>
+
+                    <div class="habit-footer">
+                        <span class="habit-pct" *ngIf="n.procenatIspunjavanja !== undefined">{{ n.procenatIspunjavanja | number:'1.0-0' }}% u poslednjih 30 dana</span>
+                        <button mat-raised-button class="btn-mark" (click)="oznaciDanas(n)">Označi danas</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Modal: novi cilj -->
+    <div class="modal-backdrop" *ngIf="ciljFormOtvoren" (click)="zatvoriCiljForm()">
+        <form class="modal-card" [formGroup]="ciljForm" (ngSubmit)="sacuvajCilj()" (click)="$event.stopPropagation()">
+            <div class="modal-header">
+                <h2>Novi cilj</h2>
+                <button type="button" mat-icon-button (click)="zatvoriCiljForm()"><mat-icon>close</mat-icon></button>
+            </div>
+            <div class="text-field">
+                <label>Naziv cilja</label>
+                <input type="text" formControlName="nazivCilja" placeholder="npr. Redovna meditacija">
+            </div>
+            <div class="text-field">
+                <label>Kategorija</label>
+                <select formControlName="kategorija">
+                    <option *ngFor="let k of kategorijeCilja" [value]="k">{{ k }}</option>
+                </select>
+            </div>
+            <div class="text-field">
+                <label>Opis (opciono)</label>
+                <textarea formControlName="opis" rows="3"></textarea>
+            </div>
+            <div class="text-field">
+                <label>Rok (opciono)</label>
+                <input type="date" formControlName="datumZavrsetka">
+            </div>
+            <button mat-raised-button type="submit" class="btn-save" [disabled]="isSavingCilj">
+                <mat-spinner *ngIf="isSavingCilj" diameter="18"></mat-spinner>
+                <span *ngIf="!isSavingCilj">Sačuvaj</span>
+            </button>
+        </form>
+    </div>
+
+    <!-- Modal: nova navika -->
+    <div class="modal-backdrop" *ngIf="navikaFormOtvoren" (click)="zatvoriNavikaForm()">
+        <form class="modal-card" [formGroup]="navikaForm" (ngSubmit)="sacuvajNaviku()" (click)="$event.stopPropagation()">
+            <div class="modal-header">
+                <h2>Nova navika</h2>
+                <button type="button" mat-icon-button (click)="zatvoriNavikaForm()"><mat-icon>close</mat-icon></button>
+            </div>
+            <div class="text-field">
+                <label>Naziv navike</label>
+                <input type="text" formControlName="nazivNavike" placeholder="npr. Vežbe disanja">
+            </div>
+            <div class="text-field">
+                <label>Kategorija</label>
+                <select formControlName="kategorija">
+                    <option *ngFor="let k of kategorijeNavike" [value]="k">{{ k }}</option>
+                </select>
+            </div>
+            <div class="text-field">
+                <label>Učestalost</label>
+                <select formControlName="ucestalost">
+                    <option *ngFor="let u of ucestalosti" [value]="u">{{ u }}</option>
+                </select>
+            </div>
+            <div class="text-field">
+                <label>Opis (opciono)</label>
+                <textarea formControlName="opis" rows="3"></textarea>
+            </div>
+            <button mat-raised-button type="submit" class="btn-save" [disabled]="isSavingNavika">
+                <mat-spinner *ngIf="isSavingNavika" diameter="18"></mat-spinner>
+                <span *ngIf="!isSavingNavika">Sačuvaj</span>
+            </button>
+        </form>
+    </div>
+</div>

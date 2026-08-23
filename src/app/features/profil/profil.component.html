@@ -1,0 +1,134 @@
+<div class="page">
+    <div class="page-container">
+
+        <header class="page-header">
+            <h1>Profil i podešavanja</h1>
+            <p>Osnovni podaci i preferencije praćenja.</p>
+        </header>
+
+        <div class="loading" *ngIf="isLoading"><mat-spinner diameter="28"></mat-spinner></div>
+
+        <form class="card" [formGroup]="form" (ngSubmit)="onSubmit()" *ngIf="!isLoading && !authService.isTherapist()">
+            <div class="identity-row">
+                <div class="avatar-circle">{{ (authService.getCurrentUser()?.fullName || '?').charAt(0) }}</div>
+                <div>
+                    <div class="identity-name">{{ authService.getCurrentUser()?.fullName }}</div>
+                    <div class="identity-email">{{ authService.getCurrentUser()?.email }}</div>
+                </div>
+            </div>
+
+            <div class="text-field">
+                <label>O meni</label>
+                <textarea formControlName="opisProfila" rows="3" placeholder="Nekoliko reči o sebi (opciono)"></textarea>
+            </div>
+
+            <div class="field-grid">
+                <div class="text-field">
+                    <label>Preferirani termin za sesije</label>
+                    <input type="time" formControlName="preferiraniSat">
+                </div>
+
+                <div class="text-field">
+                    <label>Cilj praćenja</label>
+                    <input type="text" formControlName="cilj" placeholder="npr. Smanjenje anksioznosti">
+                </div>
+            </div>
+
+            <div class="toggle-row">
+                <div class="toggle-text">
+                    <span class="toggle-title">Motivaciona poruka</span>
+                    <span class="toggle-sub">Primaj dnevnu motivacionu poruku na početku dana</span>
+                </div>
+                <mat-slide-toggle formControlName="primiMotivacionuPoruku"></mat-slide-toggle>
+            </div>
+
+            <div class="toggle-row">
+                <div class="toggle-text">
+                    <span class="toggle-title">Dnevni podsetnici</span>
+                    <span class="toggle-sub">Podseti me da unesem raspoloženje i vodim dnevnik</span>
+                </div>
+                <mat-slide-toggle formControlName="primiPodsetnik"></mat-slide-toggle>
+            </div>
+
+            <button mat-raised-button type="submit" class="btn-save" [disabled]="isSaving">
+                <mat-spinner *ngIf="isSaving" diameter="18"></mat-spinner>
+                <span *ngIf="!isSaving">Sačuvaj izmene</span>
+            </button>
+        </form>
+
+        <form class="card" [formGroup]="terapeutForm" (ngSubmit)="onSubmitTerapeut()" *ngIf="!isLoading && authService.isTherapist()">
+            <div class="identity-row">
+                <div class="avatar-circle">{{ (authService.getCurrentUser()?.fullName || '?').charAt(0) }}</div>
+                <div>
+                    <div class="identity-name">{{ authService.getCurrentUser()?.fullName }}</div>
+                    <div class="identity-email">{{ authService.getCurrentUser()?.email }}</div>
+                </div>
+            </div>
+            <p class="form-hint">Ovi podaci su vidljivi klijentima kada biraju terapeuta i zakazuju sesiju.</p>
+
+            <div class="field-grid">
+                <div class="text-field">
+                    <label>Zvanje</label>
+                    <input type="text" formControlName="zvanje" placeholder="npr. Klinički psiholog">
+                </div>
+
+                <div class="text-field">
+                    <label>Licenca</label>
+                    <input type="text" formControlName="licenca" placeholder="npr. Broj licence 12345">
+                </div>
+            </div>
+
+            <div class="text-field">
+                <label>Opis prakse</label>
+                <textarea formControlName="opisPrakse" rows="3" placeholder="Opiši svoj pristup radu, oblasti kojima se baviš…"></textarea>
+            </div>
+
+            <div class="field-grid">
+                <div class="text-field">
+                    <label>Cena konzultacije (RSD)</label>
+                    <input type="number" formControlName="satnicaKonzultacije" min="0" step="100">
+                </div>
+            </div>
+
+            <div class="toggle-row">
+                <div class="toggle-text">
+                    <span class="toggle-title">Dostupan za nove klijente</span>
+                    <span class="toggle-sub">Isključi ako trenutno ne primaš nova zakazivanja</span>
+                </div>
+                <mat-slide-toggle formControlName="dostupan"></mat-slide-toggle>
+            </div>
+
+            <button mat-raised-button type="submit" class="btn-save" [disabled]="isSaving">
+                <mat-spinner *ngIf="isSaving" diameter="18"></mat-spinner>
+                <span *ngIf="!isSaving">Sačuvaj izmene</span>
+            </button>
+        </form>
+
+        <div class="card danger-zone" *ngIf="!isLoading">
+            <h3><mat-icon>warning</mat-icon> Opasna zona</h3>
+            <p>Trajno brisanje naloga uklanja tvoje unose raspoloženja, dnevnik misli, ciljeve, navike i SOS kontakte. Poruke i sesije razmenjene sa terapeutom ostaju radi njegove istorije rada, ali se tvoje ime na njima anonimizuje. Ova radnja se ne može poništiti. Pogledaj <a routerLink="/privatnost">politiku privatnosti</a> za više detalja.</p>
+            <button mat-stroked-button class="btn-danger" (click)="otvoriBrisanje()">
+                <mat-icon>delete_forever</mat-icon> Obriši moj nalog i podatke
+            </button>
+        </div>
+
+    </div>
+
+    <div class="modal-backdrop" *ngIf="brisanjeOtvoreno" (click)="zatvoriBrisanje()">
+        <div class="modal-card" (click)="$event.stopPropagation()">
+            <div class="modal-header">
+                <h2><mat-icon>warning</mat-icon> Da li si siguran/na?</h2>
+                <button type="button" mat-icon-button (click)="zatvoriBrisanje()"><mat-icon>close</mat-icon></button>
+            </div>
+            <p>Ovo trajno briše tvoj nalog i sav lični sadržaj. Radnja se ne može poništiti.</p>
+            <div class="text-field">
+                <label>Upiši <strong>OBRIŠI</strong> da potvrdiš</label>
+                <input type="text" [(ngModel)]="potvrdaBrisanja" [ngModelOptions]="{standalone: true}" placeholder="OBRIŠI">
+            </div>
+            <button mat-raised-button class="btn-danger-solid" [disabled]="potvrdaBrisanja !== 'OBRIŠI' || isDeleting" (click)="obrisiNalog()">
+                <mat-spinner *ngIf="isDeleting" diameter="18"></mat-spinner>
+                <span *ngIf="!isDeleting">Trajno obriši nalog</span>
+            </button>
+        </div>
+    </div>
+</div>

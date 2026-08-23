@@ -1,0 +1,190 @@
+<div class="register-page">
+    <div class="register-container">
+        <div class="register-card">
+            <div class="register-header">
+                <div class="register-brand">
+                    <span class="brand-icon">🧠</span>
+                    <span class="brand-name">MindCare</span>
+                </div>
+                <h1>Kreirajte nalog</h1>
+                <p>Započnite svoj put ka boljem mentalnom zdravlju danas.</p>
+            </div>
+
+            <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" class="register-form">
+                <div class="form-row">
+                    <mat-form-field appearance="outline" class="form-field">
+                        <mat-label>Ime i prezime</mat-label>
+                        <input matInput formControlName="fullName" placeholder="Ana Anić" autocomplete="name">
+                        <mat-icon matPrefix>person</mat-icon>
+                        <mat-error *ngIf="registerForm.get('fullName')?.hasError('required') && registerForm.get('fullName')?.touched">
+                            Ime je obavezno
+                        </mat-error>
+                    </mat-form-field>
+                </div>
+
+                <div class="form-row">
+                    <mat-form-field appearance="outline" class="form-field">
+                        <mat-label>Email adresa</mat-label>
+                        <input matInput type="email" formControlName="email" placeholder="tvoja@email.com" autocomplete="email">
+                        <mat-icon matPrefix>email</mat-icon>
+                        <mat-error *ngIf="registerForm.get('email')?.hasError('required') && registerForm.get('email')?.touched">
+                            Email je obavezan
+                        </mat-error>
+                        <mat-error *ngIf="registerForm.get('email')?.hasError('email') && registerForm.get('email')?.touched">
+                            Unesite ispravnu email adresu
+                        </mat-error>
+                    </mat-form-field>
+                </div>
+
+                <div class="form-row">
+                    <mat-form-field appearance="outline" class="form-field">
+                        <mat-label>Lozinka</mat-label>
+                        <input matInput [type]="hidePassword ? 'password' : 'text'" formControlName="password"
+                        placeholder="••••••••" autocomplete="new-password">
+                        <mat-icon matPrefix>lock</mat-icon>
+                        <button mat-icon-button matSuffix type="button" (click)="hidePassword = !hidePassword" tabindex="-1">
+                            <mat-icon>{{ hidePassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+                        </button>
+                        <mat-error *ngIf="registerForm.get('password')?.hasError('required') && registerForm.get('password')?.touched">
+                            Lozinka je obavezna
+                        </mat-error>
+                        <mat-error *ngIf="registerForm.get('password')?.hasError('minlength') && registerForm.get('password')?.touched">
+                            Lozinka mora imati najmanje 6 karaktera
+                        </mat-error>
+                    </mat-form-field>
+                </div>
+
+                <div class="form-row">
+                    <mat-form-field appearance="outline" class="form-field">
+                        <mat-label>Potvrdi lozinku</mat-label>
+                        <input matInput [type]="hideConfirmPassword ? 'password' : 'text'" formControlName="confirmPassword"
+                        placeholder="••••••••" autocomplete="new-password">
+                        <mat-icon matPrefix>lock</mat-icon>
+                        <button mat-icon-button matSuffix type="button" (click)="hideConfirmPassword = !hideConfirmPassword" tabindex="-1">
+                            <mat-icon>{{ hideConfirmPassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+                        </button>
+                        <mat-error *ngIf="registerForm.get('confirmPassword')?.hasError('required') && registerForm.get('confirmPassword')?.touched">
+                            Potvrdite lozinku
+                        </mat-error>
+                        <mat-error *ngIf="registerForm.hasError('passwordMismatch') && registerForm.get('confirmPassword')?.touched">
+                            Lozinke se ne poklapaju
+                        </mat-error>
+                    </mat-form-field>
+                </div>
+
+                <div class="form-row">
+                    <label class="form-label">Tip naloga</label>
+                    <mat-radio-group formControlName="role" class="role-radio-group">
+                        <mat-radio-button value="client">
+                            <span class="radio-label">
+                                <span class="radio-icon">🧑</span>
+                                <span>Klijent</span>
+                            </span>
+                        </mat-radio-button>
+                        <mat-radio-button value="therapist">
+                            <span class="radio-label">
+                                <span class="radio-icon">🩺</span>
+                                <span>Terapeut / Savetnik</span>
+                            </span>
+                        </mat-radio-button>
+                    </mat-radio-group>
+                    <mat-error *ngIf="registerForm.get('role')?.hasError('required') && registerForm.get('role')?.touched">
+                        Izaberite tip naloga
+                    </mat-error>
+                </div>
+
+                <!-- Dodatna polja za terapeuta -->
+                <div class="form-row therapist-fields" *ngIf="registerForm.get('role')?.value === 'therapist'">
+                    <mat-form-field appearance="outline" class="form-field">
+                        <mat-label>Zvanje *</mat-label>
+                        <input matInput formControlName="zvanje" placeholder="npr. Psiholog, Savetnik...">
+                        <mat-error *ngIf="registerForm.get('zvanje')?.touched && registerForm.hasError('zvanjeRequired')">
+                            Zvanje je obavezno
+                        </mat-error>
+                    </mat-form-field>
+
+                    <mat-form-field appearance="outline" class="form-field">
+                        <mat-label>Broj licence *</mat-label>
+                        <input matInput formControlName="licenca" placeholder="npr. 12345">
+                        <mat-error *ngIf="registerForm.get('licenca')?.touched && registerForm.hasError('licencaRequired')">
+                            Licenca je obavezna
+                        </mat-error>
+                    </mat-form-field>
+
+                    <mat-form-field appearance="outline" class="form-field">
+                        <mat-label>Opis prakse</mat-label>
+                        <textarea matInput formControlName="opisPrakse" rows="3" placeholder="Opišite svoj pristup, specijalizacije..."></textarea>
+                    </mat-form-field>
+
+                    <mat-form-field appearance="outline" class="form-field">
+                        <mat-label>Satnica (€) *</mat-label>
+                        <input matInput type="number" formControlName="satnica" placeholder="npr. 50">
+                        <mat-error *ngIf="registerForm.get('satnica')?.touched && registerForm.hasError('satnicaRequired')">
+                            Satnica je obavezna i mora biti veća od 0
+                        </mat-error>
+                    </mat-form-field>
+                </div>
+
+                <div class="form-row anonymous-row">
+                    <mat-slide-toggle formControlName="anonymous" color="primary">
+                        <span class="toggle-label">
+                            <span class="toggle-icon">🕵️</span>
+                            <span>Anonimna registracija</span>
+                        </span>
+                    </mat-slide-toggle>
+                    <p class="anonymous-hint" *ngIf="registerForm.get('anonymous')?.value">
+                        Vaši podaci će biti dodatno zaštićeni. Vaše ime neće biti vidljivo drugim korisnicima.
+                    </p>
+                </div>
+
+                <div class="form-row terms-row">
+                    <mat-checkbox formControlName="terms" color="primary">
+                        <span>Slažem se sa <a href="#" class="terms-link">uslovima korišćenja</a> i <a href="#" class="terms-link">politikom privatnosti</a></span>
+                    </mat-checkbox>
+                    <mat-error *ngIf="registerForm.get('terms')?.hasError('required') && registerForm.get('terms')?.touched">
+                        Morate prihvatiti uslove korišćenja
+                    </mat-error>
+                </div>
+
+                <button mat-raised-button type="submit" class="btn-register" [disabled]="registerForm.invalid || isLoading">
+                    <mat-icon *ngIf="!isLoading">person_add</mat-icon>
+                    <mat-spinner diameter="20" *ngIf="isLoading"></mat-spinner>
+                    <span *ngIf="!isLoading">Kreiraj nalog</span>
+                    <span *ngIf="isLoading">Kreiranje...</span>
+                </button>
+
+                <div class="register-footer">
+                    <p>Već imate nalog? <a routerLink="/login">Prijavite se</a></p>
+                </div>
+            </form>
+        </div>
+
+        <div class="register-info">
+            <div class="info-content">
+                <h2>Zašto MindCare?</h2>
+                <ul>
+                    <li>
+                        <mat-icon>verified</mat-icon>
+                        <span>Sigurna i zaštićena platforma</span>
+                    </li>
+                    <li>
+                        <mat-icon>groups</mat-icon>
+                        <span>Podrška od strane stručnjaka</span>
+                    </li>
+                    <li>
+                        <mat-icon>insights</mat-icon>
+                        <span>Alati za praćenje napretka</span>
+                    </li>
+                    <li>
+                        <mat-icon>favorite</mat-icon>
+                        <span>Potpuno besplatno za početak</span>
+                    </li>
+                </ul>
+                <div class="info-badge">
+                    <span>🔒</span>
+                    <span>GDPR & HIPAA usklađeno</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

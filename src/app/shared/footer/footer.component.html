@@ -1,0 +1,62 @@
+<footer class="footer">
+    <div class="footer-container">
+        <div class="footer-grid">
+            <div class="footer-brand">
+                <div class="logo">
+                    <span class="logo-icon">🧠</span>
+                    <span class="logo-text">MindCare</span>
+                </div>
+                <p class="brand-description">
+                    Brinite o svom mentalnom zdravlju uz podršku i alate koje nudimo.
+                    Zajedno stvaramo siguran prostor za rast i oporavak.
+                </p>
+                <div class="social-links">
+                    <a href="#" aria-label="Facebook"><mat-icon>facebook</mat-icon></a>
+                    <a href="#" aria-label="Instagram"><mat-icon>instagram</mat-icon></a>
+                    <a href="#" aria-label="LinkedIn"><mat-icon>linkedin</mat-icon></a>
+                    <a href="#" aria-label="YouTube"><mat-icon>youtube</mat-icon></a>
+                </div>
+            </div>
+
+            <div class="footer-links">
+                <h4>Resursi</h4>
+                <ul>
+                    <li><a routerLink="/edukacija">Biblioteka</a></li>
+                    <li><a routerLink="/edukacija">Vežbe disanja</a></li>
+                    <li><a routerLink="/edukacija">Meditacije</a></li>
+                    <li><a routerLink="/ciljevi">Habit tracker</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-links">
+                <h4>Podrška</h4>
+                <ul>
+                    <li><a href="mailto:podrska@mindcare.rs">Kontakt</a></li>
+                    <li><a routerLink="/podrska">SOS i podsetnici</a></li>
+                    <li><a routerLink="/login">Prijava</a></li>
+                    <li><a routerLink="/register">Registracija</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-newsletter">
+                <ng-container *ngIf="!authService.isAuthenticated(); else prijavljen">
+                    <h4>Spreman da počneš?</h4>
+                    <p>Napravi nalog i podesi svoje dnevne podsetnike direktno u aplikaciji.</p>
+                    <a mat-raised-button color="primary" routerLink="/register">Kreiraj besplatan nalog</a>
+                </ng-container>
+                <ng-template #prijavljen>
+                    <h4>Ostani u toku</h4>
+                    <p>Podesi dnevne podsetnike za raspoloženje, dnevnik i meditaciju.</p>
+                    <a mat-raised-button color="primary" routerLink="/podrska">Podesi podsetnike</a>
+                </ng-template>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <p>&copy; {{ currentYear }} MindCare. Sva prava zadržana.</p>
+            <div class="footer-legal">
+                <a routerLink="/privatnost">Politika privatnosti</a>
+            </div>
+        </div>
+    </div>
+</footer>
